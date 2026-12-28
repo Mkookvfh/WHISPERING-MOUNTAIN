@@ -17,11 +17,15 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Show toolchain
+      - name: Verify PS2 toolchain
         run: |
           echo "PS2DEV=$PS2DEV"
           echo "PS2SDK=$PS2SDK"
-          ee-gcc --version
+          echo "GSKIT=$GSKIT"
+          command -v mips64r5900el-ps2-elf-gcc
+          mips64r5900el-ps2-elf-gcc --version
+          test -f "$PS2SDK/samples/Makefile.eeglobal"
+          test -d "$GSKIT/include"
 
       - name: Build
         run: make clean all
@@ -30,7 +34,7 @@ jobs:
         run: |
           test -s build/WHISPERING-MOUNTAIN.elf
           file build/WHISPERING-MOUNTAIN.elf
-          ee-readelf -h build/WHISPERING-MOUNTAIN.elf
+          mips64r5900el-ps2-elf-readelf -h build/WHISPERING-MOUNTAIN.elf
 
       - name: Upload ELF
         uses: actions/upload-artifact@v4
