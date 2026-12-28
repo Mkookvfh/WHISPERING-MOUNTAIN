@@ -6,7 +6,7 @@
 #define PLAYER_FRAME_W 48
 #define PLAYER_FRAME_H 64
 #define PLAYER_TEXTURE_W 256
-#define PLAYER_TEXTURE_H 64
+#define PLAYER_TEXTURE_H 256
 
 static GSTEXTURE playerTexture;
 static int playerTextureReady = 0;
@@ -49,7 +49,7 @@ int player_sprite_is_ready(void)
 }
 
 void player_sprite_draw(GSGLOBAL *gsGlobal, float x, float foot_y,
-                        float scale, int frame, int facing_right)
+                        float scale, int frame, int direction_row)
 {
 #if PLAYER_SPRITE_AVAILABLE
     float u1;
@@ -64,15 +64,12 @@ void player_sprite_draw(GSGLOBAL *gsGlobal, float x, float foot_y,
         return;
 
     if (frame < 0) frame = 0;
-    if (frame > 4) frame = 4;
+    if (frame > 3) frame = 3;
+    if (direction_row < 0) direction_row = 0;
+    if (direction_row > 3) direction_row = 3;
 
     u1 = (float)(frame * PLAYER_FRAME_W);
     u2 = u1 + PLAYER_FRAME_W;
-    if (!facing_right) {
-        float swap = u1;
-        u1 = u2;
-        u2 = swap;
-    }
 
     x1 = x - (PLAYER_FRAME_W * 0.5f * scale);
     x2 = x + (PLAYER_FRAME_W * 0.5f * scale);
@@ -82,7 +79,7 @@ void player_sprite_draw(GSGLOBAL *gsGlobal, float x, float foot_y,
     gsKit_set_primalpha(gsGlobal, GS_BLEND_BACK2FRONT, 0);
     gsKit_prim_sprite_texture(gsGlobal, &playerTexture,
                               x1, y1, u1, 0.0f,
-                              x2, y2, u2, PLAYER_FRAME_H,
+                              x2, y2, u2, (float)((direction_row + 1) * PLAYER_FRAME_H),
                               2, modulation);
 #else
     (void)gsGlobal;
@@ -90,6 +87,6 @@ void player_sprite_draw(GSGLOBAL *gsGlobal, float x, float foot_y,
     (void)foot_y;
     (void)scale;
     (void)frame;
-    (void)facing_right;
+    (void)direction_row;
 #endif
 }
