@@ -12,7 +12,7 @@ EE_LDFLAGS += -L$(GSKIT)/lib
 all: prepare-assets $(EE_BIN)
 
 prepare-assets:
-	python3 tools/convert_player_sprite.py assets/characters/player_walk.png build/generated/player_sprite_data.h
+	python3 tools/convert_player_sprite.py assets/characters/player_walk_4dir.png build/generated/player_sprite_data.h
 
 src/main.o src/player_sprite.o: | prepare-assets
 
