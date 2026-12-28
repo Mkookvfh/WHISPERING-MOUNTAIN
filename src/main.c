@@ -6,6 +6,7 @@
 #include <dmaKit.h>
 #include <libpad.h>
 #include "player_sprite.h"
+#include "scene_time.h"
 
 #define SCREEN_W 640.0f
 #define SCREEN_H 448.0f
@@ -17,7 +18,6 @@
 #define CABIN_INTERACT_RANGE 40.0f
 #define DEPTH_MIN 0.42f /* keeps the feet below the lake shore */
 #define DEPTH_MAX 1.0f
-#define DAY_LENGTH_FRAMES 18000.0f
 
 static GSGLOBAL *gsGlobal;
 static char padBuf[256] __attribute__((aligned(64)));
@@ -30,28 +30,6 @@ static int insideCabin = 0;
 static int facingRight = 1;
 static int spriteDirection = 3;
 static int walking = 0;
-static float timeOfDay = 0.28f;
-
-/* Automatic environment mood, driven by the existing day/night clock. */
-typedef enum {
-    MOOD_HOPE = 0,
-    MOOD_CHEERFUL,
-    MOOD_TRANQUILITY,
-    MOOD_SOLITUDE,
-    MOOD_MYSTERIOUS
-} SceneMood;
-
-static SceneMood currentMood = MOOD_CHEERFUL;
-
-typedef enum {
-    WEATHER_CLEAR = 0,
-    WEATHER_CLOUDY,
-    WEATHER_MIST,
-    WEATHER_RAIN
-} SceneWeather;
-
-static SceneWeather currentWeather = WEATHER_CLEAR;
-static unsigned int weatherDay = 0;
 
 typedef struct {
     float worldX;
@@ -83,100 +61,6 @@ static u64 mix_color(u64 unused, int r1, int g1, int b1,
     return rgb(clamp_channel((float)r1 + ((float)r2 - r1) * amount),
                clamp_channel((float)g1 + ((float)g2 - g1) * amount),
                clamp_channel((float)b1 + ((float)b2 - b1) * amount));
-}
-
-static float daylight_level(void)
-{
-    float level;
-    if (timeOfDay < 0.22f || timeOfDay > 0.78f)
-        return 0.18f;
-    if (timeOfDay < 0.50f)
-        level = 0.18f + ((timeOfDay - 0.22f) / 0.28f) * 0.82f;
-    else
-        level = 0.18f + ((0.78f - timeOfDay) / 0.28f) * 0.82f;
-    if (level < 0.18f) level = 0.18f;
-    if (level > 1.0f) level = 1.0f;
-    return level;
-}
-
-static void update_scene_mood(void)
-{
-    /* The same location changes mood as the day progresses. */
-    if (timeOfDay >= 0.18f && timeOfDay < 0.27f)
-        currentMood = MOOD_HOPE;
-    else if (timeOfDay >= 0.27f && timeOfDay < 0.55f)
-        currentMood = MOOD_CHEERFUL;
-    else if (timeOfDay >= 0.55f && timeOfDay < 0.72f)
-        currentMood = MOOD_TRANQUILITY;
-    else if (timeOfDay >= 0.72f && timeOfDay < 0.86f)
-        currentMood = MOOD_HOPE;
-    else if (timeOfDay >= 0.86f && timeOfDay < 0.96f)
-        currentMood = MOOD_SOLITUDE;
-    else
-        currentMood = MOOD_MYSTERIOUS;
-}
-
-static void update_weather(void)
-{
-    unsigned int day = frameTick / (unsigned int)DAY_LENGTH_FRAMES;
-    if (day == weatherDay)
-        return;
-
-    weatherDay = day;
-    /* A calm, repeatable weather calendar: mostly clear with occasional mist/rain. */
-    switch (day % 8U) {
-    case 1U:
-    case 5U:
-        currentWeather = WEATHER_CLOUDY;
-        break;
-    case 2U:
-    case 6U:
-        currentWeather = WEATHER_MIST;
-        break;
-    case 3U:
-        currentWeather = WEATHER_RAIN;
-        break;
-    default:
-        currentWeather = WEATHER_CLEAR;
-        break;
-    }
-}
-
-static u64 scene_color(int r, int g, int b)
-{
-    float light = daylight_level();
-    float factor = 0.58f + light * 0.42f;
-    float tintR = 0.0f, tintG = 0.0f, tintB = 0.0f;
-    float tintAmount = 0.16f;
-
-    switch (currentMood) {
-    case MOOD_HOPE:
-        tintR = 255.0f; tintG = 190.0f; tintB = 120.0f;
-        break;
-    case MOOD_CHEERFUL:
-        tintR = 165.0f; tintG = 205.0f; tintB = 145.0f;
-        break;
-    case MOOD_TRANQUILITY:
-        tintR = 225.0f; tintG = 177.0f; tintB = 132.0f;
-        break;
-    case MOOD_SOLITUDE:
-        tintR = 105.0f; tintG = 133.0f; tintB = 151.0f;
-        tintAmount = 0.22f;
-        break;
-    case MOOD_MYSTERIOUS:
-    default:
-        tintR = 91.0f; tintG = 116.0f; tintB = 163.0f;
-        tintAmount = 0.25f;
-        break;
-    }
-
-    return rgb(
-        clamp_channel(((float)r * (1.0f - tintAmount) +
-                       tintR * tintAmount) * factor),
-        clamp_channel(((float)g * (1.0f - tintAmount) +
-                       tintG * tintAmount) * factor),
-        clamp_channel(((float)b * (1.0f - tintAmount) +
-                       tintB * tintAmount) * factor));
 }
 
 static void init_controller(void)
@@ -278,7 +162,7 @@ static void triangle(float x1, float y1, float x2, float y2,
 
 static void draw_cloud(float x, float y, float scale)
 {
-    u64 cloud = scene_color(211, 226, 218);
+    u64 cloud = scene_time_color(211, 226, 218);
     rect(x, y + 5.0f * scale, 44.0f * scale, 10.0f * scale, cloud);
     rect(x + 9.0f * scale, y, 20.0f * scale, 13.0f * scale, cloud);
     rect(x + 27.0f * scale, y + 3.0f * scale, 18.0f * scale, 11.0f * scale, cloud);
@@ -298,9 +182,9 @@ static void draw_mountains(float parallax, float baseY, float spacing,
 
 static void draw_tree(float x, float groundY, float scale, int variant)
 {
-    u64 trunk = scene_color(91, 70, 53);
-    u64 leafA = variant ? scene_color(48, 93, 72) : scene_color(57, 108, 79);
-    u64 leafB = variant ? scene_color(65, 111, 82) : scene_color(72, 126, 88);
+    u64 trunk = scene_time_color(91, 70, 53);
+    u64 leafA = variant ? scene_time_color(48, 93, 72) : scene_time_color(57, 108, 79);
+    u64 leafB = variant ? scene_time_color(65, 111, 82) : scene_time_color(72, 126, 88);
     rect(x - 3.0f * scale, groundY - 27.0f * scale,
          6.0f * scale, 29.0f * scale, trunk);
     triangle(x - 19.0f * scale, groundY - 18.0f * scale,
@@ -323,9 +207,9 @@ static void draw_forest_layer(float parallax, float groundY, float scale)
 
 static void draw_lake(void)
 {
-    u64 water = scene_color(88, 151, 157);
-    u64 waterLight = scene_color(139, 190, 181);
-    u64 shore = scene_color(151, 157, 112);
+    u64 water = scene_time_color(88, 151, 157);
+    u64 waterLight = scene_time_color(139, 190, 181);
+    u64 shore = scene_time_color(151, 157, 112);
     float shift = cameraX * 0.28f;
 
     rect(0.0f, 258.0f, SCREEN_W, 72.0f, water);
@@ -339,10 +223,10 @@ static void draw_lake(void)
 static void draw_cabin(void)
 {
     float x = CABIN_X - cameraX;
-    u64 wall = scene_color(139, 103, 72);
-    u64 roof = scene_color(89, 72, 60);
-    u64 door = scene_color(75, 62, 48);
-    float night = 1.0f - daylight_level();
+    u64 wall = scene_time_color(139, 103, 72);
+    u64 roof = scene_time_color(89, 72, 60);
+    u64 door = scene_time_color(75, 62, 48);
+    float night = 1.0f - scene_time_daylight();
     u64 window = mix_color(0, 126, 117, 87, 255, 197, 104, night);
 
     rect(x, 260.0f, 82.0f, 48.0f, wall);
@@ -359,11 +243,11 @@ static void draw_player_fallback(float screenX, float footY, float scale)
 {
     float bob = walking && ((frameTick / 8U) & 1U) ? 1.5f : 0.0f;
     float legSwing = walking && ((frameTick / 6U) & 1U) ? 4.0f : -2.0f;
-    u64 skin = scene_color(229, 190, 147);
-    u64 hair = scene_color(67, 54, 43);
-    u64 coat = scene_color(65, 91, 80);
-    u64 pants = scene_color(61, 67, 68);
-    u64 shadow = scene_color(52, 72, 61);
+    u64 skin = scene_time_color(229, 190, 147);
+    u64 hair = scene_time_color(67, 54, 43);
+    u64 coat = scene_time_color(65, 91, 80);
+    u64 pants = scene_time_color(61, 67, 68);
+    u64 shadow = scene_time_color(52, 72, 61);
     float leftLeg = facingRight ? -7.0f : 2.0f;
     float rightLeg = facingRight ? 2.0f : -7.0f;
     float faceX = facingRight ? 5.0f : -8.0f;
@@ -410,15 +294,15 @@ static void draw_weather_effects(void)
     int i;
     unsigned int phase = frameTick / 3U;
 
-    if (currentWeather == WEATHER_CLOUDY) {
-        u64 cloud = scene_color(157, 169, 166);
-        rect(0.0f, 0.0f, SCREEN_W, 112.0f, scene_color(105, 137, 145));
+    if (scene_time_weather() == SCENE_WEATHER_CLOUDY) {
+        u64 cloud = scene_time_color(157, 169, 166);
+        rect(0.0f, 0.0f, SCREEN_W, 112.0f, scene_time_color(105, 137, 145));
         draw_cloud((float)((phase + 110U) % 720U) - 80.0f, 48.0f, 1.25f);
         draw_cloud(640.0f - (float)((phase + 340U) % 720U), 72.0f, 1.05f);
         rect(0.0f, 108.0f, SCREEN_W, 3.0f, cloud);
-    } else if (currentWeather == WEATHER_MIST) {
-        u64 mistA = scene_color(183, 197, 185);
-        u64 mistB = scene_color(166, 185, 178);
+    } else if (scene_time_weather() == SCENE_WEATHER_MIST) {
+        u64 mistA = scene_time_color(183, 197, 185);
+        u64 mistB = scene_time_color(166, 185, 178);
         /* Soft, broad bands suggest drifting fog without alpha blending. */
         rect((float)((phase + 350U) % 1070U) - 430.0f,
              226.0f, 430.0f, 15.0f, mistA);
@@ -426,10 +310,10 @@ static void draw_weather_effects(void)
              278.0f, 470.0f, 19.0f, mistB);
         rect((float)((phase * 3U / 4U + 280U) % 1030U) - 390.0f,
              330.0f, 390.0f, 12.0f, mistA);
-    } else if (currentWeather == WEATHER_RAIN) {
-        u64 rain = scene_color(178, 205, 210);
+    } else if (scene_time_weather() == SCENE_WEATHER_RAIN) {
+        u64 rain = scene_time_color(178, 205, 210);
         /* Dim the sky first so the streaks stay visible on top. */
-        rect(0.0f, 0.0f, SCREEN_W, 74.0f, scene_color(92, 112, 119));
+        rect(0.0f, 0.0f, SCREEN_W, 74.0f, scene_time_color(92, 112, 119));
         for (i = 0; i < 34; ++i) {
             float x = (float)((i * 37 + (int)(phase * 5U)) % 680) - 20.0f;
             float y = (float)((i * 53 + (int)(phase * 9U)) % 420);
@@ -506,12 +390,12 @@ static void draw_interior(void)
 
 static void render_scene(void)
 {
-    u64 sky = mix_color(0, 24, 39, 53, 137, 183, 190, daylight_level());
-    u64 farMountain = scene_color(139, 171, 164);
-    u64 middleMountain = scene_color(94, 139, 119);
-    u64 nearMountain = scene_color(67, 111, 86);
-    u64 meadow = scene_color(104, 139, 87);
-    u64 foreground = scene_color(48, 88, 61);
+    u64 sky = mix_color(0, 24, 39, 53, 137, 183, 190, scene_time_daylight());
+    u64 farMountain = scene_time_color(139, 171, 164);
+    u64 middleMountain = scene_time_color(94, 139, 119);
+    u64 nearMountain = scene_time_color(67, 111, 86);
+    u64 meadow = scene_time_color(104, 139, 87);
+    u64 foreground = scene_time_color(48, 88, 61);
 
     if (insideCabin) {
         draw_interior();
@@ -539,7 +423,7 @@ static void render_scene(void)
 
     {
         int i;
-        u64 grass = scene_color(143, 164, 102);
+        u64 grass = scene_time_color(143, 164, 102);
         for (i = 0; i < 52; ++i) {
             float x = (float)i * 34.0f - cameraX * 0.92f;
             gsKit_prim_line(gsGlobal, x, 392.0f, x - 3.0f, 382.0f, 0, grass);
@@ -581,14 +465,12 @@ int main(int argc, char *argv[])
 
     (void)player_sprite_init(gsGlobal);
     init_controller();
+    scene_time_init();
 
     while (1) {
         read_controller();
-        timeOfDay += 1.0f / DAY_LENGTH_FRAMES;
-        if (timeOfDay >= 1.0f)
-            timeOfDay -= 1.0f;
-        update_scene_mood();
-        update_weather();
+        scene_time_advance();
+        scene_time_update(frameTick);
         render_scene();
         ++frameTick;
     }
