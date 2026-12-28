@@ -62,7 +62,7 @@ def convert(source: Path, output: Path) -> None:
             row = pixels[y * TEXTURE_W:(y + 1) * TEXTURE_W]
             values = []
             for r, g, b, a in row:
-                values.append(f"0x{r:02X}{g:02X}{b:02X}{a:02X}U")
+                values.append(f"0x{a:02X}{b:02X}{g:02X}{r:02X}U")
             f.write("    " + ", ".join(values) + ",\n")
         f.write("};\n#endif\n")
     print(f"Embedded {source}: 5 frames, {TEXTURE_W}x{TEXTURE_H} CT32 ({TEXTURE_W * TEXTURE_H * 4} bytes).")
