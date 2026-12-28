@@ -26,6 +26,7 @@ static unsigned int frameTick = 0;
 static u16 previousButtons = 0xFFFF;
 static int insideCabin = 0;
 static int facingRight = 1;
+static int spriteDirection = 3;
 static int walking = 0;
 static float timeOfDay = 0.28f;
 
@@ -223,8 +224,10 @@ static void read_controller(void)
     if (padButtons.ljoy_v < 96)  moveDepth -= 0.012f;
     if (padButtons.ljoy_v > 160) moveDepth += 0.012f;
 
-    if (moveX < 0.0f) facingRight = 0;
-    if (moveX > 0.0f) facingRight = 1;
+    if (moveX < 0.0f) { facingRight = 0; spriteDirection = 2; }
+    if (moveX > 0.0f) { facingRight = 1; spriteDirection = 3; }
+    if (moveDepth < 0.0f) spriteDirection = 1;
+    if (moveDepth > 0.0f) spriteDirection = 0;
     walking = (moveX != 0.0f || moveDepth != 0.0f);
 
     player.worldX += moveX;
@@ -373,7 +376,7 @@ static void draw_player_visual(float screenX, float footY, float scale)
 {
     int frame = walking ? 1 + (int)((frameTick / 7U) % 4U) : 0;
     if (player_sprite_is_ready())
-        player_sprite_draw(gsGlobal, screenX, footY, scale, frame, facingRight);
+        player_sprite_draw(gsGlobal, screenX, footY, scale, frame, spriteDirection);
     else
         draw_player_fallback(screenX, footY, scale);
 }
