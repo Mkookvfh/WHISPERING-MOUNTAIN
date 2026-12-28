@@ -4,12 +4,11 @@ This directory stores source art for WHISPERING MOUNTAIN.
 
 ## Player sprite sheet contract
 
-- File: `player_walk.png`
-- Layout: 5 horizontal frames
-- Frame size: 48x64 pixels (sheet: 240x64)
-- Frame 0: idle; frames 1-4: walk cycle
-- RGBA PNG with transparent background
-- Draw at integer screen coordinates; mirror horizontally for left-facing
+- File: `characters/player_walk_4dir.png`
+- Layout: 4 columns (walk frames) x 4 rows (front, back, left, right)
+- Frame size: 48x64 pixels (sheet: 192x256)
+- Frame 0 is also the idle pose
+- RGBA PNG with transparent background; upload as a binary file
 
 ## PS2 runtime import
 

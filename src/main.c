@@ -13,8 +13,9 @@
 #define PAD_SLOT 0
 #define WORLD_W 1800.0f
 #define CABIN_X 455.0f
-#define CABIN_INTERACT_RANGE 68.0f
-#define DEPTH_MIN 0.0f
+#define CABIN_DOOR_X (CABIN_X + 22.0f)
+#define CABIN_INTERACT_RANGE 40.0f
+#define DEPTH_MIN 0.42f /* keeps the feet below the lake shore */
 #define DEPTH_MAX 1.0f
 #define DAY_LENGTH_FRAMES 18000.0f
 
@@ -22,6 +23,7 @@ static GSGLOBAL *gsGlobal;
 static char padBuf[256] __attribute__((aligned(64)));
 static struct padButtonStatus padButtons;
 static int padReady = 0;
+static int padModeRequested = 0;
 static unsigned int frameTick = 0;
 static u16 previousButtons = 0xFFFF;
 static int insideCabin = 0;
@@ -197,8 +199,19 @@ static void read_controller(void)
         return;
 
     state = padGetState(PAD_PORT, PAD_SLOT);
-    if (state != PAD_STATE_STABLE)
+    if (state != PAD_STATE_STABLE && state != PAD_STATE_FINDCTP1) {
+        if (state == PAD_STATE_DISCONN)
+            padModeRequested = 0;
         return;
+    }
+    if (!padModeRequested) {
+        /* Switch a DualShock to analog mode once it is ready. */
+        if (padInfoMode(PAD_PORT, PAD_SLOT, PAD_MODECURID, 0) != 0)
+            padSetMainMode(PAD_PORT, PAD_SLOT,
+                           PAD_MMODE_DUALSHOCK, PAD_MMODE_LOCK);
+        padModeRequested = 1;
+        return;
+    }
     if (padRead(PAD_PORT, PAD_SLOT, &padButtons) == 0)
         return;
 
@@ -208,7 +221,7 @@ static void read_controller(void)
     if (insideCabin) {
         if (pressed & PAD_CIRCLE) {
             insideCabin = 0;
-            player.worldX = CABIN_X;
+            player.worldX = CABIN_DOOR_X;
             player.depth = 0.62f;
         }
         return;
@@ -219,10 +232,13 @@ static void read_controller(void)
     if (!(padButtons.btns & PAD_UP))    moveDepth -= 0.012f;
     if (!(padButtons.btns & PAD_DOWN))  moveDepth += 0.012f;
 
-    if (padButtons.ljoy_h < 96)  moveX -= player.speed;
-    if (padButtons.ljoy_h > 160) moveX += player.speed;
-    if (padButtons.ljoy_v < 96)  moveDepth -= 0.012f;
-    if (padButtons.ljoy_v > 160) moveDepth += 0.012f;
+    /* Stick bytes are only valid in DualShock (analog) mode, ID 0x7. */
+    if ((padButtons.mode >> 4) == 0x7) {
+        if (padButtons.ljoy_h < 96)  moveX -= player.speed;
+        if (padButtons.ljoy_h > 160) moveX += player.speed;
+        if (padButtons.ljoy_v < 96)  moveDepth -= 0.012f;
+        if (padButtons.ljoy_v > 160) moveDepth += 0.012f;
+    }
 
     if (moveX < 0.0f) { facingRight = 0; spriteDirection = 2; }
     if (moveX > 0.0f) { facingRight = 1; spriteDirection = 3; }
@@ -242,8 +258,8 @@ static void read_controller(void)
     if (cameraX > WORLD_W - SCREEN_W) cameraX = WORLD_W - SCREEN_W;
 
     if ((pressed & PAD_CROSS) &&
-        (player.worldX > CABIN_X - CABIN_INTERACT_RANGE) &&
-        (player.worldX < CABIN_X + CABIN_INTERACT_RANGE)) {
+        (player.worldX > CABIN_DOOR_X - CABIN_INTERACT_RANGE) &&
+        (player.worldX < CABIN_DOOR_X + CABIN_INTERACT_RANGE)) {
         insideCabin = 1;
         walking = 0;
     }
@@ -298,7 +314,7 @@ static void draw_tree(float x, float groundY, float scale, int variant)
 static void draw_forest_layer(float parallax, float groundY, float scale)
 {
     int i;
-    for (i = -2; i < 18; ++i) {
+    for (i = -2; i < 24; ++i) {
         float wx = (float)i * 72.0f + 20.0f;
         float x = wx - cameraX * parallax;
         draw_tree(x, groundY, scale, i & 1);
@@ -374,7 +390,7 @@ static void draw_player_fallback(float screenX, float footY, float scale)
 
 static void draw_player_visual(float screenX, float footY, float scale)
 {
-    int frame = walking ? 1 + (int)((frameTick / 7U) % 4U) : 0;
+    int frame = walking ? (int)((frameTick / 7U) % 4U) : 0;
     if (player_sprite_is_ready())
         player_sprite_draw(gsGlobal, screenX, footY, scale, frame, spriteDirection);
     else
@@ -397,33 +413,35 @@ static void draw_weather_effects(void)
     if (currentWeather == WEATHER_CLOUDY) {
         u64 cloud = scene_color(157, 169, 166);
         rect(0.0f, 0.0f, SCREEN_W, 112.0f, scene_color(105, 137, 145));
-        draw_cloud(30.0f + (float)(phase % 90U), 48.0f, 1.25f);
-        draw_cloud(300.0f - (float)(phase % 70U), 72.0f, 1.05f);
+        draw_cloud((float)((phase + 110U) % 720U) - 80.0f, 48.0f, 1.25f);
+        draw_cloud(640.0f - (float)((phase + 340U) % 720U), 72.0f, 1.05f);
         rect(0.0f, 108.0f, SCREEN_W, 3.0f, cloud);
     } else if (currentWeather == WEATHER_MIST) {
         u64 mistA = scene_color(183, 197, 185);
         u64 mistB = scene_color(166, 185, 178);
-        float drift = (float)(phase % 120U);
         /* Soft, broad bands suggest drifting fog without alpha blending. */
-        rect(-80.0f + drift, 226.0f, 430.0f, 15.0f, mistA);
-        rect(250.0f - drift * 0.45f, 278.0f, 470.0f, 19.0f, mistB);
-        rect(-110.0f + drift * 0.6f, 330.0f, 390.0f, 12.0f, mistA);
+        rect((float)((phase + 350U) % 1070U) - 430.0f,
+             226.0f, 430.0f, 15.0f, mistA);
+        rect(640.0f - (float)((phase / 2U + 390U) % 1110U),
+             278.0f, 470.0f, 19.0f, mistB);
+        rect((float)((phase * 3U / 4U + 280U) % 1030U) - 390.0f,
+             330.0f, 390.0f, 12.0f, mistA);
     } else if (currentWeather == WEATHER_RAIN) {
         u64 rain = scene_color(178, 205, 210);
+        /* Dim the sky first so the streaks stay visible on top. */
+        rect(0.0f, 0.0f, SCREEN_W, 74.0f, scene_color(92, 112, 119));
         for (i = 0; i < 34; ++i) {
             float x = (float)((i * 37 + (int)(phase * 5U)) % 680) - 20.0f;
             float y = (float)((i * 53 + (int)(phase * 9U)) % 420);
             gsKit_prim_line(gsGlobal, x, y, x - 5.0f, y + 13.0f,
                             0, rain);
         }
-        /* Rain clouds dim the upper part of the landscape. */
-        rect(0.0f, 0.0f, SCREEN_W, 74.0f, scene_color(92, 112, 119));
     }
 }
 
 static void draw_cabin_prompt(void)
 {
-    float distance = player.worldX - CABIN_X;
+    float distance = player.worldX - CABIN_DOOR_X;
     if (distance < 0.0f) distance = -distance;
     if (distance <= CABIN_INTERACT_RANGE) {
         /* Small controller-button prompt: press CROSS to enter. */
@@ -513,8 +531,8 @@ static void render_scene(void)
                    nearMountain, 34.0f);
 
     draw_lake();
-    draw_cabin();
     draw_forest_layer(0.55f, 306.0f, 0.70f);
+    draw_cabin();
     rect(0.0f, 330.0f, SCREEN_W, 118.0f, meadow);
     draw_forest_layer(0.88f, 354.0f, 0.42f);
     rect(0.0f, 392.0f, SCREEN_W, 56.0f, foreground);
@@ -522,7 +540,7 @@ static void render_scene(void)
     {
         int i;
         u64 grass = scene_color(143, 164, 102);
-        for (i = 0; i < 22; ++i) {
+        for (i = 0; i < 52; ++i) {
             float x = (float)i * 34.0f - cameraX * 0.92f;
             gsKit_prim_line(gsGlobal, x, 392.0f, x - 3.0f, 382.0f, 0, grass);
             gsKit_prim_line(gsGlobal, x + 2.0f, 392.0f, x + 5.0f, 384.0f, 0, grass);
