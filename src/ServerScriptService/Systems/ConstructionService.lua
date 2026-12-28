@@ -12,6 +12,8 @@ local RECIPES = {
     CraftCampfire = { Name = "Campfire", Cost = { Wood = 5, Stone = 3 }, Size = Vector3.new(4, 1, 4), Color = Color3.fromRGB(93, 83, 75), Material = Enum.Material.Slate },
     CraftWorkbench = { Name = "Workbench", Cost = { Wood = 8 }, Size = Vector3.new(5, 3, 2), Color = Color3.fromRGB(125, 86, 51), Material = Enum.Material.Wood },
     CraftChair = { Name = "WoodenChair", Cost = { Wood = 4 }, Size = Vector3.new(2, 3, 2), Color = Color3.fromRGB(145, 98, 58), Material = Enum.Material.Wood },
+    CraftTable = { Name = "CabinSideTable", Cost = { Wood = 6 }, Size = Vector3.new(4, 2.5, 3), Color = Color3.fromRGB(151, 105, 63), Material = Enum.Material.Wood },
+    CraftLantern = { Name = "CabinLantern", Cost = { Wood = 3, Stone = 1 }, Size = Vector3.new(1.5, 3, 1.5), Color = Color3.fromRGB(230, 183, 93), Material = Enum.Material.Metal },
 }
 
 local function getFolder(parent, name)

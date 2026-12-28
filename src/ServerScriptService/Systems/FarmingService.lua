@@ -4,6 +4,12 @@ local GROW_SECONDS = 90
 local PLOT_COUNT = 4
 local PLOT_ORIGIN = Vector3.new(0, 0, 28)
 
+local CROPS = {
+    Berries = { Seed = "Berries", SeedCost = 3, Yield = 6, Display = "Wild Berries", Color = Color3.fromRGB(105, 190, 85), Size = Vector3.new(1.8, 2.2, 1.8) },
+    Carrot = { Seed = "CarrotSeed", SeedCost = 1, Yield = 4, Display = "Carrots", Color = Color3.fromRGB(235, 133, 55), Size = Vector3.new(1.1, 1.8, 1.1) },
+    Potato = { Seed = "PotatoSeed", SeedCost = 1, Yield = 3, Display = "Potatoes", Color = Color3.fromRGB(174, 143, 94), Size = Vector3.new(1.5, 1.1, 1.5) },
+}
+
 local function makePrompt(parent, name, actionText, objectText)
     local prompt = Instance.new("ProximityPrompt")
     prompt.Name = name
@@ -42,11 +48,11 @@ function FarmingService.Init(world, survivalService, notifyRemote)
         crop.Anchored = true
         crop.CanCollide = false
         crop.Material = Enum.Material.Grass
-        crop.Color = Color3.fromRGB(93, 160, 76)
+        crop.Color = CROPS.Berries.Color
         crop.Transparency = 1
         crop.Parent = folder
 
-        plots[index] = { Soil = soil, Crop = crop, State = "Empty", PlantedAt = 0, Watered = false }
+        plots[index] = { Soil = soil, Crop = crop, State = "Empty", PlantedAt = 0, CropType = nil }
     end
 
     local function notify(player, message)
@@ -56,37 +62,44 @@ function FarmingService.Init(world, survivalService, notifyRemote)
     local function isNear(player, part)
         local character = player.Character
         local root = character and character:FindFirstChild("HumanoidRootPart")
-        return root and (root.Position - part.Position).Magnitude <= 14
+        return root ~= nil and (root.Position - part.Position).Magnitude <= 14
     end
 
     local function updatePlot(plot)
         if plot.State == "Growing" and os.clock() - plot.PlantedAt >= GROW_SECONDS then
+            local cropInfo = CROPS[plot.CropType]
+            if not cropInfo then return end
             plot.State = "Ready"
             plot.Crop.Transparency = 0
-            plot.Crop.Size = Vector3.new(1.8, 2.2, 1.8)
-            plot.Crop.Position = plot.Soil.Position + Vector3.new(0, 1.3, 0)
-            plot.Crop.Color = Color3.fromRGB(105, 190, 85)
+            plot.Crop.Size = cropInfo.Size
+            plot.Crop.Position = plot.Soil.Position + Vector3.new(0, cropInfo.Size.Y / 2 + 0.35, 0)
+            plot.Crop.Color = cropInfo.Color
         end
     end
 
-    for index, plot in ipairs(plots) do
-        local plantPrompt = makePrompt(plot.Soil, "PlantPrompt", "Plant (3 berries)", "Garden Plot")
-        plantPrompt.Triggered:Connect(function(player)
-            if not isNear(player, plot.Soil) then return end
-            if plot.State ~= "Empty" then notify(player, "This plot is already occupied."); return end
-            if not survivalService.SpendResources(player, { Berries = 3 }) then
-                notify(player, "You need 3 berries as seeds.")
-                return
-            end
-            plot.State = "Growing"
-            plot.PlantedAt = os.clock()
-            plot.Crop.Transparency = 0.25
-            plot.Crop.Size = Vector3.new(0.7, 0.8, 0.7)
-            plot.Crop.Position = plot.Soil.Position + Vector3.new(0, 0.8, 0)
-            notify(player, "Seeds planted. Your crop needs time to grow.")
-        end)
+    for _, plot in ipairs(plots) do
+        for cropType, cropInfo in pairs(CROPS) do
+            local plantPrompt = makePrompt(plot.Soil, "Plant" .. cropType .. "Prompt",
+                "Plant " .. cropType, cropInfo.Display .. " Plot")
+            plantPrompt.Triggered:Connect(function(player)
+                if not isNear(player, plot.Soil) then return end
+                if plot.State ~= "Empty" then notify(player, "This plot is already occupied."); return end
+                if not survivalService.SpendResources(player, { [cropInfo.Seed] = cropInfo.SeedCost }) then
+                    notify(player, "You need " .. cropInfo.SeedCost .. " " .. cropInfo.Seed .. ".")
+                    return
+                end
+                plot.State = "Growing"
+                plot.CropType = cropType
+                plot.PlantedAt = os.clock()
+                plot.Crop.Transparency = 0.25
+                plot.Crop.Size = Vector3.new(0.7, 0.8, 0.7)
+                plot.Crop.Position = plot.Soil.Position + Vector3.new(0, 0.8, 0)
+                plot.Crop.Color = cropInfo.Color
+                notify(player, cropType .. " planted. It will be ready in about 90 seconds.")
+            end)
+        end
 
-        local harvestPrompt = makePrompt(plot.Crop, "HarvestPrompt", "Harvest", "Wild Berries")
+        local harvestPrompt = makePrompt(plot.Crop, "HarvestPrompt", "Harvest", "Garden Crop")
         harvestPrompt.Triggered:Connect(function(player)
             if not isNear(player, plot.Soil) then return end
             updatePlot(plot)
@@ -94,13 +107,16 @@ function FarmingService.Init(world, survivalService, notifyRemote)
                 notify(player, "The crop is not ready yet.")
                 return
             end
-            if survivalService.AddResource(player, "Berries", 6) then
+            local cropType = plot.CropType
+            local cropInfo = CROPS[cropType]
+            if cropInfo and survivalService.AddResource(player, cropType, cropInfo.Yield) then
                 plot.State = "Empty"
+                plot.CropType = nil
                 plot.Crop.Transparency = 1
                 plot.Crop.Size = Vector3.new(0.5, 0.5, 0.5)
-                notify(player, "Harvested 6 berries.")
+                notify(player, "Harvested " .. cropInfo.Yield .. " " .. cropInfo.Display .. ".")
             else
-                notify(player, "Your berry inventory may be full.")
+                notify(player, "Your inventory may be full.")
             end
         end)
     end
