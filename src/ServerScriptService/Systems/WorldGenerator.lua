@@ -20,13 +20,13 @@ end
 local function makeTree(parent, position, scale)
     scale = scale or 1
     local trunk = part(parent, "PineTrunk", Vector3.new(2, 12, 2) * scale,
-        CFrame.new(position + Vector3.new(0, 6 * scale, 0)),
+        CFrame.new(position + Vector3.new(0, 6 * scale, 0)) * CFrame.Angles(0, 0, math.rad(90)),
         Color3.fromRGB(101, 72, 48), Enum.Material.Wood)
     trunk.Shape = Enum.PartType.Cylinder
 
     for layer = 1, 3 do
-        local height = (10 - layer * 2) * scale
-        local foliage = part(parent, "PineFoliage", Vector3.new(8 - layer * 1.4, 9, 8 - layer * 1.4) * scale,
+        local foliageSize = (10 - layer * 2) * scale
+        local foliage = part(parent, "PineFoliage", Vector3.new(foliageSize, foliageSize, foliageSize),
             CFrame.new(position + Vector3.new(0, (10 + layer * 3) * scale, 0)),
             Color3.fromRGB(36 + layer * 5, 91 + layer * 7, 57 + layer * 3),
             Enum.Material.Grass)
@@ -63,6 +63,17 @@ function WorldGenerator.Generate()
 
     part(world, "ValleyGround", Vector3.new(420, 8, 420), CFrame.new(0, -4, 0),
         Color3.fromRGB(91, 130, 78), Enum.Material.Grass)
+
+    local spawn = Instance.new("SpawnLocation")
+    spawn.Name = "MountainSpawn"
+    spawn.Size = Vector3.new(8, 1, 8)
+    spawn.CFrame = CFrame.new(0, 1, 18)
+    spawn.Anchored = true
+    spawn.Neutral = true
+    spawn.AllowTeamChangeOnTouch = false
+    spawn.Color = Color3.fromRGB(116, 145, 105)
+    spawn.Material = Enum.Material.Grass
+    spawn.Parent = world
 
     local mountainPositions = {
         Vector3.new(-145, 35, -120), Vector3.new(145, 48, -135),
