@@ -135,6 +135,74 @@ local toast = makeLabel(gui, "Toast", "", UDim2.fromOffset(300, 38),
 toast.TextXAlignment = Enum.TextXAlignment.Center
 toast.TextStrokeTransparency = 0.5
 
+local buildButton = Instance.new("TextButton")
+buildButton.Name = "BuildCraftButton"
+buildButton.Size = UDim2.fromOffset(118, 40)
+buildButton.Position = UDim2.new(1, -132, 1, -110)
+buildButton.BackgroundColor3 = Color3.fromRGB(105, 83, 55)
+buildButton.TextColor3 = Color3.fromRGB(255, 255, 245)
+buildButton.Font = Enum.Font.GothamBold
+buildButton.TextSize = 13
+buildButton.Text = "BUILD / CRAFT"
+buildButton.Parent = gui
+round(buildButton, 10)
+
+local buildPanel = Instance.new("Frame")
+buildPanel.Name = "BuildCraftPanel"
+buildPanel.Size = UDim2.fromOffset(286, 300)
+buildPanel.Position = UDim2.new(0.5, -143, 0.5, -150)
+buildPanel.BackgroundColor3 = Color3.fromRGB(30, 46, 38)
+buildPanel.BorderSizePixel = 0
+buildPanel.Visible = false
+buildPanel.Parent = gui
+round(buildPanel, 14)
+
+makeLabel(buildPanel, "BuildCraftTitle", "CABIN WORKSHOP", UDim2.new(1, -50, 0, 30), UDim2.fromOffset(14, 10), 17)
+
+local buildClose = Instance.new("TextButton")
+buildClose.Size = UDim2.fromOffset(30, 30)
+buildClose.Position = UDim2.new(1, -40, 0, 8)
+buildClose.BackgroundColor3 = Color3.fromRGB(92, 75, 62)
+buildClose.TextColor3 = Color3.new(1, 1, 1)
+buildClose.Text = "X"
+buildClose.Font = Enum.Font.GothamBold
+buildClose.Parent = buildPanel
+round(buildClose, 8)
+
+local buildActions = {
+    { "BuildFloor", "BUILD FLOOR  •  6 WOOD" },
+    { "BuildWall", "BUILD WALL  •  8 WOOD" },
+    { "BuildRoof", "BUILD ROOF  •  7 WOOD + 2 STONE" },
+    { "CraftCampfire", "CRAFT CAMPFIRE  •  5 WOOD + 3 STONE" },
+    { "CraftWorkbench", "CRAFT WORKBENCH  •  8 WOOD" },
+    { "CraftChair", "CRAFT CHAIR  •  4 WOOD" },
+}
+
+for index, entry in ipairs(buildActions) do
+    local button = Instance.new("TextButton")
+    button.Name = entry[1] .. "Button"
+    button.Size = UDim2.new(1, -24, 0, 34)
+    button.Position = UDim2.fromOffset(12, 48 + (index - 1) * 39)
+    button.BackgroundColor3 = Color3.fromRGB(75, 104, 77)
+    button.TextColor3 = Color3.fromRGB(255, 255, 245)
+    button.Font = Enum.Font.GothamMedium
+    button.TextSize = 11
+    button.Text = entry[2]
+    button.Parent = buildPanel
+    round(button, 8)
+    button.Activated:Connect(function()
+        actionRemote:FireServer(entry[1])
+    end)
+end
+
+buildButton.Activated:Connect(function()
+    buildPanel.Visible = not buildPanel.Visible
+end)
+
+buildClose.Activated:Connect(function()
+    buildPanel.Visible = false
+end)
+
 local latestState = nil
 local function updateInventory(state)
     local inventory = state.Inventory or {}

@@ -32,6 +32,7 @@ jobs:
               "src/ServerScriptService/Systems/SurvivalService.lua",
               "src/ServerScriptService/Systems/ResourceService.lua",
               "src/ServerScriptService/Systems/InteractionService.lua",
+              "src/ServerScriptService/Systems/ConstructionService.lua",
               "src/StarterPlayer/StarterPlayerScripts/Client.client.lua",
           ]
           missing = [name for name in required if not Path(name).is_file()]

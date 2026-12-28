@@ -4,7 +4,7 @@ A peaceful 3D mountain wilderness life-simulation game for Roblox.
 
 ## Project status
 
-Prototype 0.2.0 — mountain world blockout, resource gathering, survival needs, inventory UI, berry consumption, fresh-water interaction, cabin rest interaction, day/night lighting and persistent player data scaffolding.
+Prototype 0.3.0 — adds server-validated cabin construction and crafting — mountain world blockout, resource gathering, survival needs, inventory UI, berry consumption, fresh-water interaction, cabin rest interaction, day/night lighting and persistent player data scaffolding.
 
 ## Technology
 
@@ -28,6 +28,7 @@ src/
       SurvivalService.lua
       ResourceService.lua
       InteractionService.lua
+      ConstructionService.lua
   StarterPlayer/StarterPlayerScripts/
     Client.client.lua
 default.project.json
@@ -66,7 +67,7 @@ GitHub Actions checks the Rojo manifest and required source files. This is not a
 
 - 0.1: playable mountain blockout and resource gathering
 - 0.2: inventory, berry consumption, drinking and resting
-- 0.3: cabin building and crafting
+- 0.3: cabin building and crafting (prototype implementation added; Studio playtest pending)
 - 0.4: weather, farming, fishing and wildlife
 - 0.5: quests, trading and multiplayer ownership
 - 0.6: performance, accessibility and save regression tests
