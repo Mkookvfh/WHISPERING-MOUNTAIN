@@ -28,6 +28,17 @@ static int facingRight = 1;
 static int walking = 0;
 static float timeOfDay = 0.28f;
 
+/* Automatic environment mood, driven by the existing day/night clock. */
+typedef enum {
+    MOOD_HOPE = 0,
+    MOOD_CHEERFUL,
+    MOOD_TRANQUILITY,
+    MOOD_SOLITUDE,
+    MOOD_MYSTERIOUS
+} SceneMood;
+
+static SceneMood currentMood = MOOD_CHEERFUL;
+
 typedef struct {
     float worldX;
     float depth;
@@ -74,13 +85,58 @@ static float daylight_level(void)
     return level;
 }
 
+static void update_scene_mood(void)
+{
+    /* The same location changes mood as the day progresses. */
+    if (timeOfDay >= 0.18f && timeOfDay < 0.27f)
+        currentMood = MOOD_HOPE;
+    else if (timeOfDay >= 0.27f && timeOfDay < 0.55f)
+        currentMood = MOOD_CHEERFUL;
+    else if (timeOfDay >= 0.55f && timeOfDay < 0.72f)
+        currentMood = MOOD_TRANQUILITY;
+    else if (timeOfDay >= 0.72f && timeOfDay < 0.86f)
+        currentMood = MOOD_HOPE;
+    else if (timeOfDay >= 0.86f && timeOfDay < 0.96f)
+        currentMood = MOOD_SOLITUDE;
+    else
+        currentMood = MOOD_MYSTERIOUS;
+}
+
 static u64 scene_color(int r, int g, int b)
 {
     float light = daylight_level();
     float factor = 0.58f + light * 0.42f;
-    return rgb(clamp_channel((float)r * factor),
-               clamp_channel((float)g * factor),
-               clamp_channel((float)b * factor));
+    float tintR = 0.0f, tintG = 0.0f, tintB = 0.0f;
+    float tintAmount = 0.16f;
+
+    switch (currentMood) {
+    case MOOD_HOPE:
+        tintR = 255.0f; tintG = 190.0f; tintB = 120.0f;
+        break;
+    case MOOD_CHEERFUL:
+        tintR = 165.0f; tintG = 205.0f; tintB = 145.0f;
+        break;
+    case MOOD_TRANQUILITY:
+        tintR = 225.0f; tintG = 177.0f; tintB = 132.0f;
+        break;
+    case MOOD_SOLITUDE:
+        tintR = 105.0f; tintG = 133.0f; tintB = 151.0f;
+        tintAmount = 0.22f;
+        break;
+    case MOOD_MYSTERIOUS:
+    default:
+        tintR = 91.0f; tintG = 116.0f; tintB = 163.0f;
+        tintAmount = 0.25f;
+        break;
+    }
+
+    return rgb(
+        clamp_channel(((float)r * (1.0f - tintAmount) +
+                       tintR * tintAmount) * factor),
+        clamp_channel(((float)g * (1.0f - tintAmount) +
+                       tintG * tintAmount) * factor),
+        clamp_channel(((float)b * (1.0f - tintAmount) +
+                       tintB * tintAmount) * factor));
 }
 
 static void init_controller(void)
@@ -429,6 +485,7 @@ int main(int argc, char *argv[])
         timeOfDay += 1.0f / DAY_LENGTH_FRAMES;
         if (timeOfDay >= 1.0f)
             timeOfDay -= 1.0f;
+        update_scene_mood();
         render_scene();
         ++frameTick;
     }
