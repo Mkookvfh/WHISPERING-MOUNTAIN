@@ -24,6 +24,7 @@ local function defaultProfile()
             Trout = 0,
             Perch = 0,
             Salmon = 0,
+            CookedMeal = 0,
         },
         CompletedQuests = {},
         CabinLevel = 1,
@@ -224,6 +225,44 @@ function SurvivalService.SpendResources(player, costs)
     return true
 end
 
+
+function SurvivalService.AddCurrency(player, amount)
+    local profile = profiles[player]
+    if not profile or not loaded[player] or type(amount) ~= "number" then return false end
+    local safeAmount = math.clamp(math.floor(amount), 1, 10000)
+    profile.Currency = math.clamp(profile.Currency + safeAmount, 0, 1000000)
+    sendState(player)
+    return true
+end
+
+function SurvivalService.SpendCurrency(player, amount)
+    local profile = profiles[player]
+    if not profile or not loaded[player] or type(amount) ~= "number"
+        or amount < 1 or amount % 1 ~= 0 or profile.Currency < amount then
+        return false
+    end
+    profile.Currency -= amount
+    sendState(player)
+    return true
+end
+
+function SurvivalService.ConsumeCookedMeal(player)
+    local profile = profiles[player]
+    if not profile or not loaded[player] or not canUseAction(player) then
+        return false, "Please wait."
+    end
+    if (profile.Inventory.CookedMeal or 0) < 1 then
+        return false, "You have no cooked meals."
+    end
+    if profile.Hunger >= Config.Survival.MaxHunger then
+        return false, "You are not hungry."
+    end
+    profile.Inventory.CookedMeal -= 1
+    profile.Hunger = math.min(Config.Survival.MaxHunger, profile.Hunger + 40)
+    sendState(player)
+    return true, "You ate a warm fish meal."
+end
+
 function SurvivalService.ConsumeBerries(player)
     local profile = profiles[player]
     if not profile or not loaded[player] or not canUseAction(player) then return false, "Please wait." end
@@ -258,6 +297,8 @@ end
 function SurvivalService.HandleAction(player, action)
     if action == "EatBerries" then
         return SurvivalService.ConsumeBerries(player)
+    elseif action == "EatCookedMeal" then
+        return SurvivalService.ConsumeCookedMeal(player)
     end
     return false, "Unknown action."
 end
