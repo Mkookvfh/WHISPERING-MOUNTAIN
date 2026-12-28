@@ -28,6 +28,9 @@ jobs:
           test -f "$PS2SDK/samples/Makefile.eeglobal"
           test -f "$GSKIT/include/gsKit.h"
 
+      - name: Install build tools
+        run: apk add --no-cache make
+
       - name: Build
         run: |
           export GSKIT="${GSKIT:-$PS2DEV/gsKit}"
