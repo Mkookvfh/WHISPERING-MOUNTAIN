@@ -95,8 +95,8 @@ round(inventoryButton, 10)
 
 local inventoryPanel = Instance.new("Frame")
 inventoryPanel.Name = "InventoryPanel"
-inventoryPanel.Size = UDim2.fromOffset(250, 210)
-inventoryPanel.Position = UDim2.new(0.5, -125, 0.5, -105)
+inventoryPanel.Size = UDim2.fromOffset(270, 240)
+inventoryPanel.Position = UDim2.new(0.5, -135, 0.5, -120)
 inventoryPanel.BackgroundColor3 = Color3.fromRGB(30, 46, 38)
 inventoryPanel.BorderSizePixel = 0
 inventoryPanel.Visible = false
@@ -116,12 +116,12 @@ closeButton.Parent = inventoryPanel
 round(closeButton, 8)
 
 local inventoryText = makeLabel(inventoryPanel, "InventoryItems", "Wood: 0\nStone: 0\nBerries: 0",
-    UDim2.new(1, -28, 0, 85), UDim2.fromOffset(14, 48), 15)
+    UDim2.new(1, -28, 0, 112), UDim2.fromOffset(14, 48), 13)
 
 local eatButton = Instance.new("TextButton")
 eatButton.Name = "EatBerriesButton"
 eatButton.Size = UDim2.new(1, -28, 0, 42)
-eatButton.Position = UDim2.fromOffset(14, 150)
+eatButton.Position = UDim2.fromOffset(14, 188)
 eatButton.BackgroundColor3 = Color3.fromRGB(126, 91, 51)
 eatButton.TextColor3 = Color3.fromRGB(255, 255, 245)
 eatButton.Text = "EAT BERRIES"
