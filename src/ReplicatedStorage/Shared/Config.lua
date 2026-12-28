@@ -1,7 +1,7 @@
 local Config = {}
 
 Config.GameName = "MOUNTAIN SURVIVAL"
-Config.Version = "0.3.0"
+Config.Version = "0.4.0"
 Config.TickSeconds = 5
 Config.SaveIntervalSeconds = 60
 Config.DayLengthSeconds = 900
