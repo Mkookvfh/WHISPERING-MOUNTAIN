@@ -58,6 +58,8 @@ void player_sprite_draw(GSGLOBAL *gsGlobal, float x, float foot_y,
     float x2;
     float y1;
     float y2;
+    float v1;
+    float v2;
     const u64 modulation = GS_SETREG_RGBAQ(0x80, 0x80, 0x80, 0x80, 0);
 
     if (!playerTextureReady || gsGlobal == 0)
@@ -75,11 +77,13 @@ void player_sprite_draw(GSGLOBAL *gsGlobal, float x, float foot_y,
     x2 = x + (PLAYER_FRAME_W * 0.5f * scale);
     y1 = foot_y - (PLAYER_FRAME_H * scale);
     y2 = foot_y;
+    v1 = (float)(direction_row * PLAYER_FRAME_H);
+    v2 = v1 + PLAYER_FRAME_H;
 
     gsKit_set_primalpha(gsGlobal, GS_BLEND_BACK2FRONT, 0);
     gsKit_prim_sprite_texture(gsGlobal, &playerTexture,
-                              x1, y1, u1, 0.0f,
-                              x2, y2, u2, (float)((direction_row + 1) * PLAYER_FRAME_H),
+                              x1, y1, u1, v1,
+                              x2, y2, u2, v2,
                               2, modulation);
 #else
     (void)gsGlobal;
