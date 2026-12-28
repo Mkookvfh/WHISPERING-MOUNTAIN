@@ -4,6 +4,7 @@ local Systems = script.Parent:WaitForChild("Systems")
 local WorldGenerator = require(Systems:WaitForChild("WorldGenerator"))
 local SurvivalService = require(Systems:WaitForChild("SurvivalService"))
 local ResourceService = require(Systems:WaitForChild("ResourceService"))
+local InteractionService = require(Systems:WaitForChild("InteractionService"))
 
 local remotes = ReplicatedStorage:FindFirstChild("MountainSurvivalRemotes")
 if not remotes then
@@ -24,9 +25,19 @@ end
 
 local stateRemote = getRemote("State")
 local notifyRemote = getRemote("Notify")
+local actionRemote = getRemote("Action")
 
 local world = WorldGenerator.Generate()
 SurvivalService.Init(stateRemote)
 ResourceService.Init(world.Resources, SurvivalService, notifyRemote)
+InteractionService.Init(world.World, SurvivalService, notifyRemote)
 
-print("[MountainSurvival] Prototype 0.1.0 initialized.")
+actionRemote.OnServerEvent:Connect(function(player, action)
+    if type(action) ~= "string" then return end
+    local success, message = SurvivalService.HandleAction(player, action)
+    if message then
+        notifyRemote:FireClient(player, message)
+    end
+end)
+
+print("[MountainSurvival] Prototype 0.2.0 initialized.")

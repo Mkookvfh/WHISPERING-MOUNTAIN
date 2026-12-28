@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - "feature/**"
       - "roblox/**"
   pull_request:
     branches:
@@ -30,6 +31,7 @@ jobs:
               "src/ServerScriptService/Systems/WorldGenerator.lua",
               "src/ServerScriptService/Systems/SurvivalService.lua",
               "src/ServerScriptService/Systems/ResourceService.lua",
+              "src/ServerScriptService/Systems/InteractionService.lua",
               "src/StarterPlayer/StarterPlayerScripts/Client.client.lua",
           ]
           missing = [name for name in required if not Path(name).is_file()]
