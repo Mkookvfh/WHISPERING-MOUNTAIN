@@ -16,7 +16,7 @@ A peaceful 2.5D mountain-life game for the original PlayStation 2.
 
 1. Mountain Home scene with sky, clouds, three mountain layers, lake and forest depth layers
 2. Horizontal movement, camera follow and up/down depth-lane movement
-3. Direction-aware paper-doll character with a basic walk cycle
+3. Direction-aware player renderer: uses an embedded five-frame RGBA sprite sheet when `assets/characters/player_walk.png` is present, with the original paper-doll renderer retained as a safe fallback
 4. DualShock 2 D-pad and left-stick controls through libpad
 5. Cabin interaction: approach the cabin and press **CROSS** to enter
 6. Cozy cabin interior with a bed, table, fireplace, window and exit door
@@ -24,7 +24,7 @@ A peaceful 2.5D mountain-life game for the original PlayStation 2.
 8. A simple repeating day/night lighting cycle, including a warmer cabin window at night
 9. Native PS2 ELF build and verification through GitHub Actions
 
-The character and environment are still rendered from lightweight PS2 primitives. A proper hand-painted background texture and packed character sprite atlas remain a separate art/asset milestone; they are not claimed as completed yet.
+The environment is still rendered from lightweight PS2 primitives. The sprite import pipeline is implemented, but the actual player PNG has not yet been added to this repository. Until `assets/characters/player_walk.png` is supplied in the exact 240x64 RGBA format, the game deliberately keeps the original paper-doll character.
 
 ## Controls
 
@@ -63,6 +63,7 @@ The PS2 has 32 MB of main RAM and 4 MB of GS eDRAM. Every new feature must be me
 
 - `src/` — C implementation
 - `include/` — public module interfaces
-- `assets/` — planned sprite sheets, backgrounds, sound and music
+- `assets/` — source sprite sheets, backgrounds, sound and music
+- `tools/convert_player_sprite.py` — validates and converts the player sheet into an embedded GS CT32 texture
 - `data/` — scene and simulation definitions
 - `.github/workflows/` — reproducible PS2 builds
