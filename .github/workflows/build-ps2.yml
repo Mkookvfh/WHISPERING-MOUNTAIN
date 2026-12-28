@@ -29,7 +29,10 @@ jobs:
           test -f "$GSKIT/include/gsKit.h"
 
       - name: Install build tools
-        run: apk add --no-cache make file
+        run: apk add --no-cache make file python3 py3-pillow
+
+      - name: Test sprite converter
+        run: python3 tools/convert_player_sprite.py --self-test build/generated/self-test.h
 
       - name: Build
         run: |
