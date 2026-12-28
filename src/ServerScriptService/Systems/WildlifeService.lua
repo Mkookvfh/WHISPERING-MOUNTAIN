@@ -77,11 +77,19 @@ function WildlifeService.Init(world)
                     local angle = math.random() * math.pi * 2
                     local distance = math.random(5, 13)
                     local destination = animal.Origin + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance)
-                    local current = animal.Model:GetPivot()
-                    local target = CFrame.lookAt(destination + Vector3.new(0, 1.2 * animal.Scale, 0), destination + Vector3.new(0, 1.2 * animal.Scale, 0) + Vector3.new(math.cos(angle), 0, math.sin(angle)))
-                    local tween = TweenService:Create(animal.Model.PrimaryPart, TweenInfo.new(math.random(4, 7), Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { CFrame = target })
-                    tween:Play()
-                    tween.Completed:Wait()
+                    local delta = destination - animal.Origin
+                    local duration = math.random(4, 7)
+                    local info = TweenInfo.new(duration, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+                    local activeTweens = {}
+                    for _, part in ipairs(animal.Model:GetDescendants()) do
+                        if part:IsA("BasePart") then
+                            local tween = TweenService:Create(part, info, { CFrame = part.CFrame + delta })
+                            table.insert(activeTweens, tween)
+                            tween:Play()
+                        end
+                    end
+                    task.wait(duration)
+                    animal.Origin = destination
                 end
             end
             task.wait(math.random(2, 5))
