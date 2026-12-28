@@ -1,69 +1,63 @@
-# WHISPERING MOUNTAIN
+# MOUNTAIN SURVIVAL
 
-A peaceful 2.5D mountain-life game for the original PlayStation 2.
+A peaceful 3D mountain wilderness life-simulation game for Roblox.
 
-## Project direction
+## Project status
 
-- **Platform:** PlayStation 2 (native ELF)
-- **Language:** C
-- **SDK:** PS2SDK with gsKit and libpad
-- **Visual style:** peaceful mountain scenery, layered parallax and a cozy wooden cabin
-- **Camera:** side-view exploration with a walkable depth lane and layered parallax
-- **Target:** 30 FPS at 640x448 (initial performance target, not a guarantee)
-- **Development workflow:** Android + GitHub + GitHub Actions
+Prototype 0.1.0 — foundational world, third-person Roblox character controls, basic resource gathering, survival HUD, day/night lighting and server-side player data persistence.
 
-## Current foundation
+## Technology
 
-1. Mountain Home scene with sky, clouds, three mountain layers, lake and forest depth layers
-2. Horizontal movement, camera follow and up/down depth-lane movement
-3. Direction-aware player renderer: uses an embedded four-direction, four-frame RGBA sprite sheet from `assets/characters/player_walk_4dir.png`, with a paper-doll fallback if the texture cannot be allocated
-4. DualShock 2 D-pad and left-stick controls through libpad
-5. Cabin interaction: approach the cabin and press **CROSS** to enter
-6. Cozy cabin interior with a bed, table, fireplace, window and exit door
-7. Press **CIRCLE** inside the cabin to return outdoors
-8. A simple repeating day/night lighting cycle, including a warmer cabin window at night
-9. Native PS2 ELF build and verification through GitHub Actions
+- Roblox Luau
+- Rojo project format
+- Roblox DataStoreService
+- Roblox ProximityPrompt
+- Roblox default mobile character controls
 
-The environment is still rendered from lightweight PS2 primitives. The player is drawn from `assets/characters/player_walk_4dir.png` (192x256 RGBA). The build stops with an error if this file is missing or invalid.
+## Project structure
 
-## Controls
-
-- D-pad left/right: walk
-- D-pad up/down: move through the 2.5D depth lane
-- Left stick: same movement as the D-pad
-- CROSS near the cabin: enter
-- CIRCLE inside the cabin: exit
-- START: reserved for the pause/menu flow
-
-## Build
-
-With a PS2DEV/PS2SDK environment installed:
-
-```sh
-make
+```
+src/
+  ReplicatedStorage/Shared/
+    Config.lua
+    ItemDatabase.lua
+  ServerScriptService/
+    Main.server.lua
+    Systems/
+      WorldGenerator.lua
+      SurvivalService.lua
+      ResourceService.lua
+  StarterPlayer/StarterPlayerScripts/
+    Client.client.lua
+default.project.json
 ```
 
-The output is `build/WHISPERING-MOUNTAIN.elf`.
+## Build with Rojo
 
-## Performance policy
+1. Install Roblox Studio on a supported Windows or macOS computer.
+2. Install Rojo.
+3. Run `rojo build default.project.json --output MountainSurvival.rbxlx`.
+4. Open the generated place file in Roblox Studio.
+5. Test using Play. For DataStore testing, publish the experience and configure API access carefully.
 
-The PS2 has 32 MB of main RAM and 4 MB of GS eDRAM. Every new feature must be measured on hardware or a compatible emulator. The 30 FPS target means a frame budget of approximately 33.3 ms. No claim of performance is considered verified until a real build and runtime test are recorded.
+This repository can be edited from Android using GitHub's web interface, but Roblox Studio itself is not available as a native Android app.
 
-## Development phases
+## Current prototype interactions
 
-1. **2.5D Engine Foundation** — renderer, parallax, player movement, camera and controller
-2. **Mountain Home interaction** — cabin entry/exit and day/night lighting (implemented prototype)
-3. **Art asset pass** — hand-painted mountain, forest, cabin, lake and character sprite atlas
-4. Time, weather, lighting overlays and four seasons
-5. Cozy life systems — home, inventory, fishing, gardening and cooking
-6. Wildlife and gentle world events
-7. Save/load, audio, optimization and hardware validation
+- Move, run and jump using Roblox character controls.
+- Approach resource nodes and use the ProximityPrompt to collect wood, stone or berries.
+- Observe hunger, thirst, energy and resource counters in the HUD.
+- The world lighting advances through the day.
 
-## Repository layout
+## Important testing notes
 
-- `src/` — C implementation
-- `include/` — public module interfaces
-- `assets/` — source sprite sheets, backgrounds, sound and music
-- `tools/convert_player_sprite.py` — validates and converts the player sheet into an embedded GS CT32 texture
-- `data/` — scene and simulation definitions
-- `.github/workflows/` — reproducible PS2 builds
+DataStoreService requires a published experience and appropriate Studio API access for reliable testing. Saving is implemented with protected calls, but must be verified in a published Roblox experience. The current procedural map is a lightweight blockout, not final art.
+
+## Roadmap
+
+- 0.1: playable mountain blockout and resource gathering
+- 0.2: inventory, food consumption and rest
+- 0.3: cabin building and crafting
+- 0.4: weather, farming, fishing and wildlife
+- 0.5: quests, trading and multiplayer ownership
+- 0.6: performance, accessibility and save regression tests

@@ -1,6 +1,0 @@
-build/
-*.elf
-*.o
-*.map
-*.irx
-*.a
