@@ -1,3 +1,5 @@
+GSKIT ?= $(PS2DEV)/gsKit
+
 EE_BIN = build/WHISPERING-MOUNTAIN.elf
 EE_OBJS = src/main.o
 EE_LIBS = -lgskit -ldmakit -lpad
