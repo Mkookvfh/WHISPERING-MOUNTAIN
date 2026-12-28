@@ -7,6 +7,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local remotes = ReplicatedStorage:WaitForChild("MountainSurvivalRemotes")
 local stateRemote = remotes:WaitForChild("State")
 local notifyRemote = remotes:WaitForChild("Notify")
+local actionRemote = remotes:WaitForChild("Action")
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "MountainSurvivalHUD"
@@ -29,29 +30,35 @@ local function makeLabel(parent, name, text, size, position, textSize)
     return label
 end
 
+local function round(instance, radius)
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, radius or 10)
+    corner.Parent = instance
+end
+
 local panel = Instance.new("Frame")
 panel.Name = "StatusPanel"
-panel.Size = UDim2.fromOffset(230, 150)
-panel.Position = UDim2.fromOffset(14, 14)
+panel.Size = UDim2.fromOffset(245, 166)
+panel.Position = UDim2.fromOffset(12, 12)
 panel.BackgroundColor3 = Color3.fromRGB(28, 43, 35)
-panel.BackgroundTransparency = 0.12
+panel.BackgroundTransparency = 0.1
 panel.BorderSizePixel = 0
 panel.Parent = gui
-Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 12)
+round(panel, 12)
 
 makeLabel(panel, "Title", "MOUNTAIN SURVIVAL", UDim2.new(1, -20, 0, 26), UDim2.fromOffset(12, 7), 15)
 
 local bars = {}
 local function makeBar(name, y, color)
-    local title = makeLabel(panel, name .. "Label", name, UDim2.fromOffset(70, 20), UDim2.fromOffset(12, y), 12)
+    makeLabel(panel, name .. "Label", name, UDim2.fromOffset(70, 20), UDim2.fromOffset(12, y), 12)
     local back = Instance.new("Frame")
     back.Name = name .. "Back"
-    back.Size = UDim2.fromOffset(130, 12)
+    back.Size = UDim2.fromOffset(145, 12)
     back.Position = UDim2.fromOffset(88, y + 3)
     back.BackgroundColor3 = Color3.fromRGB(65, 72, 65)
     back.BorderSizePixel = 0
     back.Parent = panel
-    Instance.new("UICorner", back).CornerRadius = UDim.new(1, 0)
+    round(back, 8)
 
     local fill = Instance.new("Frame")
     fill.Name = "Fill"
@@ -59,7 +66,7 @@ local function makeBar(name, y, color)
     fill.BackgroundColor3 = color
     fill.BorderSizePixel = 0
     fill.Parent = back
-    Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
+    round(fill, 8)
     bars[name] = fill
 end
 
@@ -67,42 +74,122 @@ makeBar("Hunger", 40, Color3.fromRGB(226, 174, 83))
 makeBar("Thirst", 67, Color3.fromRGB(85, 174, 220))
 makeBar("Energy", 94, Color3.fromRGB(111, 198, 124))
 
-local resources = makeLabel(panel, "Resources", "Wood 0  |  Stone 0  |  Berries 0",
-    UDim2.new(1, -20, 0, 22), UDim2.fromOffset(12, 122), 11)
+local resources = makeLabel(panel, "Resources", "Wood 0  |  Stone 0", UDim2.new(1, -20, 0, 20), UDim2.fromOffset(12, 124), 11)
+local berriesLabel = makeLabel(panel, "Berries", "Berries: 0", UDim2.new(1, -20, 0, 18), UDim2.fromOffset(12, 143), 11)
 
 local clock = makeLabel(gui, "Clock", "Mountain Valley  •  08:00",
     UDim2.fromOffset(220, 30), UDim2.new(1, -234, 0, 18), 14)
 clock.TextXAlignment = Enum.TextXAlignment.Right
 
-local toast = makeLabel(gui, "Toast", "", UDim2.fromOffset(260, 34),
-    UDim2.new(0.5, -130, 0.78, 0), 18)
+local inventoryButton = Instance.new("TextButton")
+inventoryButton.Name = "InventoryButton"
+inventoryButton.Size = UDim2.fromOffset(118, 42)
+inventoryButton.Position = UDim2.new(1, -132, 1, -62)
+inventoryButton.BackgroundColor3 = Color3.fromRGB(43, 76, 58)
+inventoryButton.TextColor3 = Color3.fromRGB(255, 255, 245)
+inventoryButton.Font = Enum.Font.GothamBold
+inventoryButton.TextSize = 14
+inventoryButton.Text = "INVENTORY"
+inventoryButton.Parent = gui
+round(inventoryButton, 10)
+
+local inventoryPanel = Instance.new("Frame")
+inventoryPanel.Name = "InventoryPanel"
+inventoryPanel.Size = UDim2.fromOffset(250, 210)
+inventoryPanel.Position = UDim2.new(0.5, -125, 0.5, -105)
+inventoryPanel.BackgroundColor3 = Color3.fromRGB(30, 46, 38)
+inventoryPanel.BorderSizePixel = 0
+inventoryPanel.Visible = false
+inventoryPanel.Parent = gui
+round(inventoryPanel, 14)
+
+makeLabel(inventoryPanel, "InventoryTitle", "BACKPACK", UDim2.new(1, -50, 0, 30), UDim2.fromOffset(14, 10), 18)
+
+local closeButton = Instance.new("TextButton")
+closeButton.Size = UDim2.fromOffset(30, 30)
+closeButton.Position = UDim2.new(1, -40, 0, 8)
+closeButton.BackgroundColor3 = Color3.fromRGB(92, 75, 62)
+closeButton.TextColor3 = Color3.new(1, 1, 1)
+closeButton.Text = "X"
+closeButton.Font = Enum.Font.GothamBold
+closeButton.Parent = inventoryPanel
+round(closeButton, 8)
+
+local inventoryText = makeLabel(inventoryPanel, "InventoryItems", "Wood: 0\nStone: 0\nBerries: 0",
+    UDim2.new(1, -28, 0, 85), UDim2.fromOffset(14, 48), 15)
+
+local eatButton = Instance.new("TextButton")
+eatButton.Name = "EatBerriesButton"
+eatButton.Size = UDim2.new(1, -28, 0, 42)
+eatButton.Position = UDim2.fromOffset(14, 150)
+eatButton.BackgroundColor3 = Color3.fromRGB(126, 91, 51)
+eatButton.TextColor3 = Color3.fromRGB(255, 255, 245)
+eatButton.Text = "EAT BERRIES"
+eatButton.Font = Enum.Font.GothamBold
+eatButton.TextSize = 14
+eatButton.Parent = inventoryPanel
+round(eatButton, 9)
+
+local toast = makeLabel(gui, "Toast", "", UDim2.fromOffset(300, 38),
+    UDim2.new(0.5, -150, 0.72, 0), 16)
 toast.TextXAlignment = Enum.TextXAlignment.Center
 toast.TextStrokeTransparency = 0.5
 
+local latestState = nil
+local function updateInventory(state)
+    local inventory = state.Inventory or {}
+    local wood = inventory.Wood or 0
+    local stone = inventory.Stone or 0
+    local berries = inventory.Berries or 0
+    resources.Text = string.format("Wood %d  |  Stone %d", wood, stone)
+    berriesLabel.Text = string.format("Berries: %d", berries)
+    inventoryText.Text = string.format("Wood: %d\nStone: %d\nBerries: %d", wood, stone, berries)
+    eatButton.Active = berries > 0
+    eatButton.AutoButtonColor = berries > 0
+    eatButton.BackgroundTransparency = berries > 0 and 0 or 0.45
+end
+
 stateRemote.OnClientEvent:Connect(function(state)
+    latestState = state
     for name, fill in pairs(bars) do
         local value = math.clamp(tonumber(state[name]) or 0, 0, 100)
         fill.Size = UDim2.fromScale(value / 100, 1)
     end
-    resources.Text = string.format("Wood %d  |  Stone %d  |  Berries %d",
-        state.Wood or 0, state.Stone or 0, state.Berries or 0)
+    updateInventory(state)
 end)
 
+inventoryButton.Activated:Connect(function()
+    inventoryPanel.Visible = not inventoryPanel.Visible
+end)
+
+closeButton.Activated:Connect(function()
+    inventoryPanel.Visible = false
+end)
+
+eatButton.Activated:Connect(function()
+    actionRemote:FireServer("EatBerries")
+end)
+
+local toastToken = 0
 notifyRemote.OnClientEvent:Connect(function(message)
+    toastToken += 1
+    local thisToken = toastToken
     toast.Text = tostring(message)
-    task.delay(2.2, function()
-        if toast.Parent then toast.Text = "" end
+    task.delay(2.5, function()
+        if toast.Parent and toastToken == thisToken then
+            toast.Text = ""
+        end
     end)
 end)
 
 task.spawn(function()
     while gui.Parent do
-        local timeText = Lighting.ClockTime
-        local hour = math.floor(timeText)
-        local minute = math.floor((timeText - hour) * 60)
+        local timeValue = Lighting.ClockTime
+        local hour = math.floor(timeValue)
+        local minute = math.floor((timeValue - hour) * 60)
         clock.Text = string.format("Mountain Valley  •  %02d:%02d", hour, minute)
         task.wait(1)
     end
 end)
 
--- Roblox's default PlayerModule supplies touch movement and jump controls on mobile.
+-- Roblox's default PlayerModule supplies thumbstick and jump controls on mobile.
