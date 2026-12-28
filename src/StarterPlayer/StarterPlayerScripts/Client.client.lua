@@ -95,8 +95,8 @@ round(inventoryButton, 10)
 
 local inventoryPanel = Instance.new("Frame")
 inventoryPanel.Name = "InventoryPanel"
-inventoryPanel.Size = UDim2.fromOffset(290, 290)
-inventoryPanel.Position = UDim2.new(0.5, -145, 0.5, -145)
+inventoryPanel.Size = UDim2.fromOffset(300, 340)
+inventoryPanel.Position = UDim2.new(0.5, -150, 0.5, -170)
 inventoryPanel.BackgroundColor3 = Color3.fromRGB(30, 46, 38)
 inventoryPanel.BorderSizePixel = 0
 inventoryPanel.Visible = false
@@ -116,12 +116,12 @@ closeButton.Parent = inventoryPanel
 round(closeButton, 8)
 
 local inventoryText = makeLabel(inventoryPanel, "InventoryItems", "Wood: 0\nStone: 0\nBerries: 0",
-    UDim2.new(1, -28, 0, 155), UDim2.fromOffset(14, 48), 12)
+    UDim2.new(1, -28, 0, 185), UDim2.fromOffset(14, 48), 11)
 
 local eatButton = Instance.new("TextButton")
 eatButton.Name = "EatBerriesButton"
 eatButton.Size = UDim2.new(1, -28, 0, 42)
-eatButton.Position = UDim2.fromOffset(14, 210)
+eatButton.Position = UDim2.fromOffset(14, 245)
 eatButton.BackgroundColor3 = Color3.fromRGB(126, 91, 51)
 eatButton.TextColor3 = Color3.fromRGB(255, 255, 245)
 eatButton.Text = "EAT BERRIES"
@@ -134,7 +134,7 @@ round(eatButton, 9)
 local cookedMealButton = Instance.new("TextButton")
 cookedMealButton.Name = "EatCookedMealButton"
 cookedMealButton.Size = UDim2.new(1, -28, 0, 38)
-cookedMealButton.Position = UDim2.fromOffset(14, 252)
+cookedMealButton.Position = UDim2.fromOffset(14, 292)
 cookedMealButton.BackgroundColor3 = Color3.fromRGB(74, 112, 86)
 cookedMealButton.TextColor3 = Color3.fromRGB(255, 255, 245)
 cookedMealButton.Text = "EAT COOKED MEAL"
@@ -162,8 +162,8 @@ round(buildButton, 10)
 
 local buildPanel = Instance.new("Frame")
 buildPanel.Name = "BuildCraftPanel"
-buildPanel.Size = UDim2.fromOffset(286, 300)
-buildPanel.Position = UDim2.new(0.5, -143, 0.5, -150)
+buildPanel.Size = UDim2.fromOffset(286, 390)
+buildPanel.Position = UDim2.new(0.5, -143, 0.5, -195)
 buildPanel.BackgroundColor3 = Color3.fromRGB(30, 46, 38)
 buildPanel.BorderSizePixel = 0
 buildPanel.Visible = false
@@ -189,6 +189,8 @@ local buildActions = {
     { "CraftCampfire", "CRAFT CAMPFIRE  •  5 WOOD + 3 STONE" },
     { "CraftWorkbench", "CRAFT WORKBENCH  •  8 WOOD" },
     { "CraftChair", "CRAFT CHAIR  •  4 WOOD" },
+    { "CraftTable", "CRAFT TABLE  •  6 WOOD" },
+    { "CraftLantern", "CRAFT LANTERN  •  3 WOOD + 1 STONE" },
 }
 
 for index, entry in ipairs(buildActions) do
@@ -224,7 +226,7 @@ local function updateInventory(state)
     local berries = inventory.Berries or 0
     resources.Text = string.format("Wood %d  |  Stone %d", wood, stone)
     berriesLabel.Text = string.format("Berries: %d", berries)
-    inventoryText.Text = string.format("Coins: %d\nWood: %d\nStone: %d\nBerries: %d\nTrout: %d  Perch: %d  Salmon: %d\nCooked Meals: %d", state.Currency or 0, wood, stone, berries, inventory.Trout or 0, inventory.Perch or 0, inventory.Salmon or 0, inventory.CookedMeal or 0)
+    inventoryText.Text = string.format("Coins: %d\\nWood: %d  Stone: %d\\nBerries: %d\\nCarrot seeds: %d  Potato seeds: %d\\nCarrots: %d  Potatoes: %d\\nTrout: %d  Perch: %d  Salmon: %d\\nCooked Meals: %d", state.Currency or 0, wood, stone, berries, inventory.CarrotSeed or 0, inventory.PotatoSeed or 0, inventory.Carrot or 0, inventory.Potato or 0, inventory.Trout or 0, inventory.Perch or 0, inventory.Salmon or 0, inventory.CookedMeal or 0)
     eatButton.Active = berries > 0
     eatButton.AutoButtonColor = berries > 0
     eatButton.BackgroundTransparency = berries > 0 and 0 or 0.45
