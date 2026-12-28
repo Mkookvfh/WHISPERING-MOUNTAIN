@@ -5,6 +5,7 @@
 #include <gsKit.h>
 #include <dmaKit.h>
 #include <libpad.h>
+#include "player_sprite.h"
 
 #define SCREEN_W 640.0f
 #define SCREEN_H 448.0f
@@ -335,7 +336,7 @@ static void draw_cabin(void)
              mix_color(0, 70, 55, 31, 255, 178, 72, night));
 }
 
-static void draw_player_at(float screenX, float footY, float scale)
+static void draw_player_fallback(float screenX, float footY, float scale)
 {
     float bob = walking && ((frameTick / 8U) & 1U) ? 1.5f : 0.0f;
     float legSwing = walking && ((frameTick / 6U) & 1U) ? 4.0f : -2.0f;
@@ -368,12 +369,21 @@ static void draw_player_at(float screenX, float footY, float scale)
          5.0f * scale, 15.0f * scale, coat);
 }
 
+static void draw_player_visual(float screenX, float footY, float scale)
+{
+    int frame = walking ? 1 + (int)((frameTick / 7U) % 4U) : 0;
+    if (player_sprite_is_ready())
+        player_sprite_draw(gsGlobal, screenX, footY, scale, frame, facingRight);
+    else
+        draw_player_fallback(screenX, footY, scale);
+}
+
 static void draw_player(void)
 {
     float footY = 296.0f + player.depth * 88.0f;
     float screenX = player.worldX - cameraX;
     float scale = 0.88f + player.depth * 0.18f;
-    draw_player_at(screenX, footY, scale);
+    draw_player_visual(screenX, footY, scale);
 }
 
 static void draw_weather_effects(void)
@@ -464,7 +474,7 @@ static void draw_interior(void)
     rect(522.0f, 258.0f, 58.0f, 94.0f, rgb(105, 76, 54));
     rect(565.0f, 302.0f, 5.0f, 5.0f, warm);
     /* Character stands in the middle of the cabin. */
-    draw_player_at(390.0f, 390.0f, 1.08f);
+    draw_player_visual(390.0f, 390.0f, 1.08f);
     /* Circle-button exit prompt. */
     rect(266.0f, 26.0f, 108.0f, 34.0f, rgb(35, 48, 43));
     rect(280.0f, 35.0f, 16.0f, 16.0f, rgb(225, 225, 202));
@@ -544,9 +554,11 @@ int main(int argc, char *argv[])
     gsGlobal->Width = 640;
     gsGlobal->Height = 448;
     gsGlobal->PSM = GS_PSM_CT32;
+    gsGlobal->PrimAlphaEnable = GS_SETTING_ON;
     gsKit_init_screen(gsGlobal);
     gsKit_mode_switch(gsGlobal, GS_ONESHOT);
 
+    (void)player_sprite_init(gsGlobal);
     init_controller();
 
     while (1) {
