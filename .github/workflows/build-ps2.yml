@@ -1,0 +1,40 @@
+name: Build PlayStation 2
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Compile PS2 ELF
+    runs-on: ubuntu-latest
+    container:
+      image: ps2dev/ps2dev:latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          echo "PS2DEV=$PS2DEV"
+          echo "PS2SDK=$PS2SDK"
+          ee-gcc --version
+
+      - name: Build
+        run: make clean all
+
+      - name: Verify ELF
+        run: |
+          test -s build/WHISPERING-MOUNTAIN.elf
+          file build/WHISPERING-MOUNTAIN.elf
+          ee-readelf -h build/WHISPERING-MOUNTAIN.elf
+
+      - name: Upload ELF
+        uses: actions/upload-artifact@v4
+        with:
+          name: WHISPERING-MOUNTAIN-PS2-ELF
+          path: build/WHISPERING-MOUNTAIN.elf
+          if-no-files-found: error
