@@ -6,6 +6,8 @@ local SurvivalService = require(Systems:WaitForChild("SurvivalService"))
 local ResourceService = require(Systems:WaitForChild("ResourceService"))
 local InteractionService = require(Systems:WaitForChild("InteractionService"))
 local ConstructionService = require(Systems:WaitForChild("ConstructionService"))
+local WeatherService = require(Systems:WaitForChild("WeatherService"))
+local FarmingService = require(Systems:WaitForChild("FarmingService"))
 
 local remotes = ReplicatedStorage:FindFirstChild("MountainSurvivalRemotes")
 if not remotes then
@@ -33,6 +35,8 @@ SurvivalService.Init(stateRemote)
 ResourceService.Init(world.Resources, SurvivalService, notifyRemote)
 InteractionService.Init(world.World, SurvivalService, notifyRemote)
 ConstructionService.Init(world.World, SurvivalService, notifyRemote)
+WeatherService.Init(notifyRemote)
+FarmingService.Init(world.World, SurvivalService, notifyRemote)
 
 actionRemote.OnServerEvent:Connect(function(player, action)
     if type(action) ~= "string" then return end
@@ -45,4 +49,4 @@ actionRemote.OnServerEvent:Connect(function(player, action)
     end
 end)
 
-print("[MountainSurvival] Prototype 0.3.0 initialized.")
+print("[MountainSurvival] Prototype 0.4.0 initialized.")
