@@ -39,6 +39,16 @@ typedef enum {
 
 static SceneMood currentMood = MOOD_CHEERFUL;
 
+typedef enum {
+    WEATHER_CLEAR = 0,
+    WEATHER_CLOUDY,
+    WEATHER_MIST,
+    WEATHER_RAIN
+} SceneWeather;
+
+static SceneWeather currentWeather = WEATHER_CLEAR;
+static unsigned int weatherDay = 0;
+
 typedef struct {
     float worldX;
     float depth;
@@ -100,6 +110,32 @@ static void update_scene_mood(void)
         currentMood = MOOD_SOLITUDE;
     else
         currentMood = MOOD_MYSTERIOUS;
+}
+
+static void update_weather(void)
+{
+    unsigned int day = frameTick / (unsigned int)DAY_LENGTH_FRAMES;
+    if (day == weatherDay)
+        return;
+
+    weatherDay = day;
+    /* A calm, repeatable weather calendar: mostly clear with occasional mist/rain. */
+    switch (day % 8U) {
+    case 1U:
+    case 5U:
+        currentWeather = WEATHER_CLOUDY;
+        break;
+    case 2U:
+    case 6U:
+        currentWeather = WEATHER_MIST;
+        break;
+    case 3U:
+        currentWeather = WEATHER_RAIN;
+        break;
+    default:
+        currentWeather = WEATHER_CLEAR;
+        break;
+    }
 }
 
 static u64 scene_color(int r, int g, int b)
@@ -340,6 +376,38 @@ static void draw_player(void)
     draw_player_at(screenX, footY, scale);
 }
 
+static void draw_weather_effects(void)
+{
+    int i;
+    unsigned int phase = frameTick / 3U;
+
+    if (currentWeather == WEATHER_CLOUDY) {
+        u64 cloud = scene_color(157, 169, 166);
+        rect(0.0f, 0.0f, SCREEN_W, 112.0f, scene_color(105, 137, 145));
+        draw_cloud(30.0f + (float)(phase % 90U), 48.0f, 1.25f);
+        draw_cloud(300.0f - (float)(phase % 70U), 72.0f, 1.05f);
+        rect(0.0f, 108.0f, SCREEN_W, 3.0f, cloud);
+    } else if (currentWeather == WEATHER_MIST) {
+        u64 mistA = scene_color(183, 197, 185);
+        u64 mistB = scene_color(166, 185, 178);
+        float drift = (float)(phase % 120U);
+        /* Soft, broad bands suggest drifting fog without alpha blending. */
+        rect(-80.0f + drift, 226.0f, 430.0f, 15.0f, mistA);
+        rect(250.0f - drift * 0.45f, 278.0f, 470.0f, 19.0f, mistB);
+        rect(-110.0f + drift * 0.6f, 330.0f, 390.0f, 12.0f, mistA);
+    } else if (currentWeather == WEATHER_RAIN) {
+        u64 rain = scene_color(178, 205, 210);
+        for (i = 0; i < 34; ++i) {
+            float x = (float)((i * 37 + (int)(phase * 5U)) % 680) - 20.0f;
+            float y = (float)((i * 53 + (int)(phase * 9U)) % 420);
+            gsKit_prim_line(gsGlobal, x, y, x - 5.0f, y + 13.0f,
+                            0, rain);
+        }
+        /* Rain clouds dim the upper part of the landscape. */
+        rect(0.0f, 0.0f, SCREEN_W, 74.0f, scene_color(92, 112, 119));
+    }
+}
+
 static void draw_cabin_prompt(void)
 {
     float distance = player.worldX - CABIN_X;
@@ -448,6 +516,7 @@ static void render_scene(void)
         }
     }
 
+    draw_weather_effects();
     draw_player();
     draw_cabin_prompt();
     gsKit_queue_exec(gsGlobal);
@@ -486,6 +555,7 @@ int main(int argc, char *argv[])
         if (timeOfDay >= 1.0f)
             timeOfDay -= 1.0f;
         update_scene_mood();
+        update_weather();
         render_scene();
         ++frameTick;
     }
