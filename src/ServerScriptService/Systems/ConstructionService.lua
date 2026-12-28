@@ -1,3 +1,5 @@
+local Players = game:GetService("Players")
+
 local ConstructionService = {}
 
 local PIECES = {
@@ -30,17 +32,63 @@ end
 
 function ConstructionService.Init(world, survivalService, notifyRemote)
     local placed = getFolder(world, "PlayerConstructions")
+    local plots = getFolder(world, "PlayerBuildAreas")
     local playerCounts = {}
-
-    local function notify(player, message)
-        notifyRemote:FireClient(player, message)
-    end
 
     local function getPlotCenter(player)
         local slot = player.UserId % 8
         local column = slot % 4
         local row = math.floor(slot / 4)
         return Vector3.new((column - 1.5) * 48, 0, 105 + row * 52)
+    end
+
+    local function createPlotMarker(player)
+        local markerName = "BuildArea_" .. player.UserId
+        if plots:FindFirstChild(markerName) then return end
+        local center = getPlotCenter(player)
+        local marker = Instance.new("Part")
+        marker.Name = markerName
+        marker.Size = Vector3.new(30, 0.2, 30)
+        marker.Position = center + Vector3.new(0, 0.12, 0)
+        marker.Anchored = true
+        marker.CanCollide = false
+        marker.Material = Enum.Material.Neon
+        marker.Color = Color3.fromRGB(130, 190, 130)
+        marker.Transparency = 0.78
+        marker:SetAttribute("OwnerUserId", player.UserId)
+        marker.Parent = plots
+
+        local billboard = Instance.new("BillboardGui")
+        billboard.Name = "AreaLabel"
+        billboard.Size = UDim2.fromOffset(180, 38)
+        billboard.StudsOffset = Vector3.new(0, 5, 0)
+        billboard.AlwaysOnTop = true
+        billboard.Parent = marker
+
+        local label = Instance.new("TextLabel")
+        label.Size = UDim2.fromScale(1, 1)
+        label.BackgroundTransparency = 1
+        label.Text = player.DisplayName .. "'s BUILD AREA"
+        label.TextColor3 = Color3.fromRGB(245, 245, 225)
+        label.TextStrokeTransparency = 0.35
+        label.Font = Enum.Font.GothamBold
+        label.TextScaled = true
+        label.Parent = billboard
+    end
+
+    Players.PlayerAdded:Connect(function(player)
+        createPlotMarker(player)
+    end)
+    Players.PlayerRemoving:Connect(function(player)
+        local marker = plots:FindFirstChild("BuildArea_" .. player.UserId)
+        if marker then marker:Destroy() end
+    end)
+    for _, player in ipairs(Players:GetPlayers()) do
+        createPlotMarker(player)
+    end
+
+    local function notify(player, message)
+        notifyRemote:FireClient(player, message)
     end
 
     local function placeObject(player, key, definition, isCraft)
