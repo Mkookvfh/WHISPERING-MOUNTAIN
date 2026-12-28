@@ -1,0 +1,43 @@
+name: Validate Roblox Project
+
+on:
+  push:
+    branches:
+      - main
+      - "roblox/**"
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Validate project manifest
+        run: python -m json.tool default.project.json > /dev/null
+      - name: Check required Luau files
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          required = [
+              "src/ReplicatedStorage/Shared/Config.lua",
+              "src/ReplicatedStorage/Shared/ItemDatabase.lua",
+              "src/ServerScriptService/Main.server.lua",
+              "src/ServerScriptService/Systems/WorldGenerator.lua",
+              "src/ServerScriptService/Systems/SurvivalService.lua",
+              "src/ServerScriptService/Systems/ResourceService.lua",
+              "src/StarterPlayer/StarterPlayerScripts/Client.client.lua",
+          ]
+          missing = [name for name in required if not Path(name).is_file()]
+          if missing:
+              raise SystemExit("Missing required files: " + ", ".join(missing))
+          for name in required:
+              text = Path(name).read_text(encoding="utf-8")
+              if not text.strip():
+                  raise SystemExit(f"Empty Luau file: {name}")
+          print(f"Validated {len(required)} Luau files.")
+          PY
