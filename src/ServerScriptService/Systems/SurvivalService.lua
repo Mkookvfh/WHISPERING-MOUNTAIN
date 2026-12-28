@@ -199,6 +199,28 @@ function SurvivalService.AddResource(player, resourceName, amount)
     return true
 end
 
+function SurvivalService.SpendResources(player, costs)
+    local profile = profiles[player]
+    if not profile or not loaded[player] or type(costs) ~= "table" then
+        return false
+    end
+
+    for itemName, amount in pairs(costs) do
+        if type(itemName) ~= "string" or type(amount) ~= "number"
+            or amount < 1 or amount % 1 ~= 0
+            or type(profile.Inventory[itemName]) ~= "number"
+            or profile.Inventory[itemName] < amount then
+            return false
+        end
+    end
+
+    for itemName, amount in pairs(costs) do
+        profile.Inventory[itemName] -= amount
+    end
+    sendState(player)
+    return true
+end
+
 function SurvivalService.ConsumeBerries(player)
     local profile = profiles[player]
     if not profile or not loaded[player] or not canUseAction(player) then return false, "Please wait." end
