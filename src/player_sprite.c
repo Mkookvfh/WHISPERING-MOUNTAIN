@@ -30,7 +30,7 @@ int player_sprite_init(GSGLOBAL *gsGlobal)
     playerTexture.Filter = GS_FILTER_NEAREST;
     playerTexture.Delayed = GS_SETTING_OFF;
 
-    if (playerTexture.Vram == GSKIT_VRAM_ERROR)
+    if (playerTexture.Vram == GSKIT_ALLOC_ERROR)
         return 0;
 
     gsKit_texture_upload(gsGlobal, &playerTexture);
