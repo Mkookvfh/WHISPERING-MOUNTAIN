@@ -7,23 +7,25 @@ A peaceful 2.5D mountain-life game for the original PlayStation 2.
 - **Platform:** PlayStation 2 (native ELF)
 - **Language:** C
 - **SDK:** PS2SDK with gsKit and libpad
-- **Visual style:** hand-painted 2D sprites and layered parallax backgrounds
-- **Camera:** side-view exploration with a small walkable depth lane
+- **Visual style:** hand-painted-inspired scenery built from lightweight PS2 primitives, with sprite-art planned for the next asset milestone
+- **Camera:** side-view exploration with a walkable depth lane and layered parallax
 - **Target:** 30 FPS at 640x448 (initial performance target, not a guarantee)
 - **Development workflow:** Android + GitHub + GitHub Actions
 
-## Phase 1 scope
+## Current playable foundation
 
-The first milestone establishes the native PS2 build pipeline and a playable 2.5D scene foundation:
+The Mountain Home scene now includes:
 
-1. PS2SDK Makefile and CI build
-2. GS screen initialization and frame synchronization
-3. Five parallax scenery bands
-4. A temporary paper-style player placeholder
-5. DualShock 2 input through libpad
-6. A stable 30 FPS frame pacing target
+1. Sky, clouds and three mountain silhouette layers with different parallax speeds
+2. Lake, shoreline highlights and a small mountain cabin
+3. Two forest depth layers and a grassy foreground
+4. A paper-doll character with a simple alternating walk animation
+5. Horizontal world movement with a following camera
+6. Up/down depth-lane movement with subtle character scaling
+7. DualShock 2 D-pad and left-stick input through libpad
+8. Native PS2 ELF build and verification through GitHub Actions
 
-The first scene uses procedural flat-color shapes as placeholders. Hand-painted texture atlases and final character animation sheets will be added after the renderer and asset pipeline are validated.
+The current scenery and character are still procedural shapes, not final hand-painted background textures or a packed sprite atlas. This keeps the first art pass lightweight while the rendering and movement foundation is validated.
 
 ## Build
 
@@ -35,10 +37,12 @@ make
 
 The output is `build/WHISPERING-MOUNTAIN.elf`.
 
-## Controls (Phase 1)
+## Controls
 
-- D-pad: move the placeholder character
-- START: reserved for the in-game pause/menu flow
+- D-pad left/right: move across the scene
+- D-pad up/down: move through the 2.5D depth lane
+- Left stick: same movement as the D-pad
+- START: reserved for the pause/menu flow
 
 ## Performance policy
 
@@ -47,7 +51,7 @@ The PS2 has 32 MB of main RAM and 4 MB of GS eDRAM. Every new feature must be me
 ## Development phases
 
 1. **2.5D Engine Foundation** — renderer, parallax, player placeholder, controller
-2. Environment art — mountain, forest, cabin, lake and scene transitions
+2. **Mountain Home art pass** — hand-painted mountain, forest, cabin, lake and character sprite atlas
 3. Time, lighting overlays, weather and four seasons
 4. Cozy life systems — home, inventory, fishing, farming and cooking
 5. Wildlife and village simulation
