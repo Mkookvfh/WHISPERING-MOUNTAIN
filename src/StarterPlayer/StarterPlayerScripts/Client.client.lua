@@ -226,7 +226,7 @@ local function updateInventory(state)
     local berries = inventory.Berries or 0
     resources.Text = string.format("Wood %d  |  Stone %d", wood, stone)
     berriesLabel.Text = string.format("Berries: %d", berries)
-    inventoryText.Text = string.format("Coins: %d\\nWood: %d  Stone: %d\\nBerries: %d\\nCarrot seeds: %d  Potato seeds: %d\\nCarrots: %d  Potatoes: %d\\nTrout: %d  Perch: %d  Salmon: %d\\nCooked Meals: %d", state.Currency or 0, wood, stone, berries, inventory.CarrotSeed or 0, inventory.PotatoSeed or 0, inventory.Carrot or 0, inventory.Potato or 0, inventory.Trout or 0, inventory.Perch or 0, inventory.Salmon or 0, inventory.CookedMeal or 0)
+    inventoryText.Text = string.format("Coins: %d\nWood: %d  Stone: %d\nBerries: %d\nCarrot seeds: %d  Potato seeds: %d\nCarrots: %d  Potatoes: %d\nTrout: %d  Perch: %d  Salmon: %d\nCooked Meals: %d", state.Currency or 0, wood, stone, berries, inventory.CarrotSeed or 0, inventory.PotatoSeed or 0, inventory.Carrot or 0, inventory.Potato or 0, inventory.Trout or 0, inventory.Perch or 0, inventory.Salmon or 0, inventory.CookedMeal or 0)
     eatButton.Active = berries > 0
     eatButton.AutoButtonColor = berries > 0
     eatButton.BackgroundTransparency = berries > 0 and 0 or 0.45
