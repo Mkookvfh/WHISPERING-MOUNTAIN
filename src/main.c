@@ -456,12 +456,29 @@ int main(int argc, char *argv[])
         return 1;
 
     gsGlobal->Mode = GS_MODE_NTSC;
+    gsGlobal->Interlace = GS_INTERLACED;
+    gsGlobal->Field = GS_FIELD;
     gsGlobal->Width = 640;
     gsGlobal->Height = 448;
     gsGlobal->PSM = GS_PSM_CT32;
     gsGlobal->PrimAlphaEnable = GS_SETTING_ON;
+
+    /* Reset the GS VRAM allocator before configuring the display. */
+    gsKit_vram_clear(gsGlobal);
     gsKit_init_screen(gsGlobal);
     gsKit_mode_switch(gsGlobal, GS_ONESHOT);
+
+    /*
+     * Clear both display buffers once at startup. With double buffering,
+     * clearing only the first back buffer can leave the other buffer showing
+     * stale contents during the first flips.
+     */
+    gsKit_clear(gsGlobal, rgb(20, 32, 38));
+    gsKit_queue_exec(gsGlobal);
+    gsKit_sync_flip(gsGlobal);
+    gsKit_clear(gsGlobal, rgb(20, 32, 38));
+    gsKit_queue_exec(gsGlobal);
+    gsKit_sync_flip(gsGlobal);
 
     (void)player_sprite_init(gsGlobal);
     init_controller();
