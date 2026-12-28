@@ -1,15 +1,20 @@
 GSKIT ?= $(PS2DEV)/gsKit
 
 EE_BIN = build/WHISPERING-MOUNTAIN.elf
-EE_OBJS = src/main.o
+EE_OBJS = src/main.o src/player_sprite.o
 EE_LIBS = -lgskit -ldmakit -lpad
-EE_INCS = -Iinclude -I$(GSKIT)/include
+EE_INCS = -Iinclude -Ibuild/generated -I$(GSKIT)/include
 EE_CFLAGS = -O2 -G0 -Wall -Wextra -std=c11
 # gsKit and dmaKit are installed outside the default PS2SDK EE library path.
 EE_LDFLAGS += -L$(GSKIT)/lib
 
-.PHONY: all clean
-all: $(EE_BIN)
+.PHONY: all clean prepare-assets
+all: prepare-assets $(EE_BIN)
+
+prepare-assets:
+	python3 tools/convert_player_sprite.py assets/characters/player_walk.png build/generated/player_sprite_data.h
+
+src/main.o src/player_sprite.o: | prepare-assets
 
 $(EE_BIN): | build
 
