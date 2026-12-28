@@ -19,16 +19,19 @@ jobs:
 
       - name: Verify PS2 toolchain
         run: |
+          export GSKIT="${GSKIT:-$PS2DEV/gsKit}"
           echo "PS2DEV=$PS2DEV"
           echo "PS2SDK=$PS2SDK"
           echo "GSKIT=$GSKIT"
           command -v mips64r5900el-ps2-elf-gcc
           mips64r5900el-ps2-elf-gcc --version
           test -f "$PS2SDK/samples/Makefile.eeglobal"
-          test -d "$GSKIT/include"
+          test -f "$GSKIT/include/gsKit.h"
 
       - name: Build
-        run: make clean all
+        run: |
+          export GSKIT="${GSKIT:-$PS2DEV/gsKit}"
+          make clean all
 
       - name: Verify ELF
         run: |
