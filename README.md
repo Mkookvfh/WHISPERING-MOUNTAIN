@@ -16,7 +16,7 @@ A peaceful 2.5D mountain-life game for the original PlayStation 2.
 
 1. Mountain Home scene with sky, clouds, three mountain layers, lake and forest depth layers
 2. Horizontal movement, camera follow and up/down depth-lane movement
-3. Direction-aware player renderer: uses an embedded five-frame RGBA sprite sheet when `assets/characters/player_walk.png` is present, with the original paper-doll renderer retained as a safe fallback
+3. Direction-aware player renderer: uses an embedded four-direction, four-frame RGBA sprite sheet when `assets/characters/player_walk_4dir.png` is present, with the original paper-doll renderer retained as a safe fallback
 4. DualShock 2 D-pad and left-stick controls through libpad
 5. Cabin interaction: approach the cabin and press **CROSS** to enter
 6. Cozy cabin interior with a bed, table, fireplace, window and exit door
