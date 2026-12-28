@@ -1,7 +1,7 @@
 GSKIT ?= $(PS2DEV)/gsKit
 
 EE_BIN = build/WHISPERING-MOUNTAIN.elf
-EE_OBJS = src/main.o src/player_sprite.o
+EE_OBJS = src/main.o src/player_sprite.o src/scene_time.o
 EE_LIBS = -lgskit -ldmakit -lpad
 EE_INCS = -Iinclude -Ibuild/generated -I$(GSKIT)/include
 EE_CFLAGS = -O2 -G0 -Wall -Wextra -std=c11
