@@ -95,8 +95,8 @@ round(inventoryButton, 10)
 
 local inventoryPanel = Instance.new("Frame")
 inventoryPanel.Name = "InventoryPanel"
-inventoryPanel.Size = UDim2.fromOffset(270, 240)
-inventoryPanel.Position = UDim2.new(0.5, -135, 0.5, -120)
+inventoryPanel.Size = UDim2.fromOffset(290, 290)
+inventoryPanel.Position = UDim2.new(0.5, -145, 0.5, -145)
 inventoryPanel.BackgroundColor3 = Color3.fromRGB(30, 46, 38)
 inventoryPanel.BorderSizePixel = 0
 inventoryPanel.Visible = false
@@ -116,12 +116,12 @@ closeButton.Parent = inventoryPanel
 round(closeButton, 8)
 
 local inventoryText = makeLabel(inventoryPanel, "InventoryItems", "Wood: 0\nStone: 0\nBerries: 0",
-    UDim2.new(1, -28, 0, 112), UDim2.fromOffset(14, 48), 13)
+    UDim2.new(1, -28, 0, 155), UDim2.fromOffset(14, 48), 12)
 
 local eatButton = Instance.new("TextButton")
 eatButton.Name = "EatBerriesButton"
 eatButton.Size = UDim2.new(1, -28, 0, 42)
-eatButton.Position = UDim2.fromOffset(14, 188)
+eatButton.Position = UDim2.fromOffset(14, 210)
 eatButton.BackgroundColor3 = Color3.fromRGB(126, 91, 51)
 eatButton.TextColor3 = Color3.fromRGB(255, 255, 245)
 eatButton.Text = "EAT BERRIES"
@@ -129,6 +129,19 @@ eatButton.Font = Enum.Font.GothamBold
 eatButton.TextSize = 14
 eatButton.Parent = inventoryPanel
 round(eatButton, 9)
+
+
+local cookedMealButton = Instance.new("TextButton")
+cookedMealButton.Name = "EatCookedMealButton"
+cookedMealButton.Size = UDim2.new(1, -28, 0, 38)
+cookedMealButton.Position = UDim2.fromOffset(14, 252)
+cookedMealButton.BackgroundColor3 = Color3.fromRGB(74, 112, 86)
+cookedMealButton.TextColor3 = Color3.fromRGB(255, 255, 245)
+cookedMealButton.Text = "EAT COOKED MEAL"
+cookedMealButton.Font = Enum.Font.GothamBold
+cookedMealButton.TextSize = 13
+cookedMealButton.Parent = inventoryPanel
+round(cookedMealButton, 9)
 
 local toast = makeLabel(gui, "Toast", "", UDim2.fromOffset(300, 38),
     UDim2.new(0.5, -150, 0.72, 0), 16)
@@ -215,6 +228,9 @@ local function updateInventory(state)
     eatButton.Active = berries > 0
     eatButton.AutoButtonColor = berries > 0
     eatButton.BackgroundTransparency = berries > 0 and 0 or 0.45
+    cookedMealButton.Active = (inventory.CookedMeal or 0) > 0
+    cookedMealButton.AutoButtonColor = cookedMealButton.Active
+    cookedMealButton.BackgroundTransparency = cookedMealButton.Active and 0 or 0.45
 end
 
 stateRemote.OnClientEvent:Connect(function(state)
@@ -236,6 +252,10 @@ end)
 
 eatButton.Activated:Connect(function()
     actionRemote:FireServer("EatBerries")
+end)
+
+cookedMealButton.Activated:Connect(function()
+    actionRemote:FireServer("EatCookedMeal")
 end)
 
 local toastToken = 0
