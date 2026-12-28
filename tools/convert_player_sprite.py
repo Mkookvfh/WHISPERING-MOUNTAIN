@@ -69,6 +69,7 @@ def convert(source: Path, output: Path) -> None:
 
 
 def self_test(output: Path) -> None:
+    output.parent.mkdir(parents=True, exist_ok=True)
     try:
         from PIL import Image, ImageDraw
     except ImportError as exc:
