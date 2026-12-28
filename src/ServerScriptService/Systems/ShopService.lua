@@ -77,6 +77,42 @@ function ShopService.Init(world, survivalService, notifyRemote)
         notifyRemote:FireClient(player, "Bought 5 berries.")
     end)
 
+    prompt("BuyCarrotSeedPrompt", "Buy 2 carrot seeds • 4 coins", "Mountain Merchant").Triggered:Connect(function(player)
+        local profile = survivalService.GetProfile(player)
+        if not profile or (profile.Inventory.CarrotSeed or 0) > Config.Inventory.MaxStack - 2 then
+            notifyRemote:FireClient(player, "Not enough backpack space.")
+            return
+        end
+        if not survivalService.SpendCurrency(player, 4) then
+            notifyRemote:FireClient(player, "You need 4 coins.")
+            return
+        end
+        if not survivalService.AddResource(player, "CarrotSeed", 2) then
+            survivalService.AddCurrency(player, 4)
+            notifyRemote:FireClient(player, "Could not add seeds. Coins refunded.")
+            return
+        end
+        notifyRemote:FireClient(player, "Bought 2 carrot seeds.")
+    end)
+
+    prompt("BuyPotatoSeedPrompt", "Buy 2 potato seeds • 5 coins", "Mountain Merchant").Triggered:Connect(function(player)
+        local profile = survivalService.GetProfile(player)
+        if not profile or (profile.Inventory.PotatoSeed or 0) > Config.Inventory.MaxStack - 2 then
+            notifyRemote:FireClient(player, "Not enough backpack space.")
+            return
+        end
+        if not survivalService.SpendCurrency(player, 5) then
+            notifyRemote:FireClient(player, "You need 5 coins.")
+            return
+        end
+        if not survivalService.AddResource(player, "PotatoSeed", 2) then
+            survivalService.AddCurrency(player, 5)
+            notifyRemote:FireClient(player, "Could not add seeds. Coins refunded.")
+            return
+        end
+        notifyRemote:FireClient(player, "Bought 2 potato seeds.")
+    end)
+
     prompt("BuyWoodPrompt", "Buy 5 wood • 8 coins", "Mountain Merchant").Triggered:Connect(function(player)
         local profile = survivalService.GetProfile(player)
         if not profile or (profile.Inventory.Wood or 0) > Config.Inventory.MaxStack - 5 then
